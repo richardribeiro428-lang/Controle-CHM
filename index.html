@@ -1,0 +1,1876 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CHAMADA T3 — Controle de Equipe &amp; Presença</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --navy-950: #020e1c; --navy-900: #031629; --navy-800: #041e38; --navy-700: #0a2d4f;
+      --bg-page: #f1f5f9; --bg-card: #ffffff; --border: #e2e8f0;
+      --text-main: #0f172a; --text-muted: #64748b;
+      --green: #10b981; --green-bg: #dcfce7; --green-text: #15803d;
+      --red: #e11d48; --red-bg: #ffe4e6; --red-text: #be123c;
+      --blue: #2563eb; --blue-bg: #dbeafe; --blue-text: #1d4ed8;
+      --amber: #f59e0b; --amber-bg: #fef3c7; --amber-text: #b45309;
+      --purple: #7c3aed; --purple-bg: #ede9fe; --purple-text: #6d28d9;
+      --slate-bg: #e2e8f0; --slate-text: #334155;
+    }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: var(--bg-page); color: var(--text-main); font-size: 13px; line-height: 1.45; overflow-x: hidden; }
+    .app-shell { display: flex; min-height: 100vh; width: 100%; }
+    .sidebar { width: 240px; min-width: 240px; background-color: var(--navy-900); color: #cbd5e1; display: flex; flex-direction: column; justify-content: space-between; position: sticky; top: 0; height: 100vh; z-index: 30; }
+    .app-shell.print-fullscreen .sidebar { display: none; }
+    .brand-box { padding: 24px 18px 20px; text-align: center; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+    .brand-title { font-size: 22px; font-weight: 800; letter-spacing: 1px; color: #ffffff; }
+    .brand-title span { color: var(--red); }
+    .brand-sub { font-size: 10px; letter-spacing: 2.5px; text-transform: uppercase; color: #94a3b8; margin-top: 2px; font-weight: 600; }
+    .brand-caption { font-size: 11px; color: #cbd5e1; margin-top: 10px; font-weight: 500; }
+    .nav-list { padding: 14px 10px; display: flex; flex-direction: column; gap: 4px; flex: 1; overflow-y: auto; }
+    .nav-btn { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 10px 12px; border: none; border-radius: 8px; background: transparent; color: #cbd5e1; font-size: 13px; font-weight: 500; cursor: pointer; text-align: left; transition: all 0.15s ease; }
+    .nav-btn-left { display: flex; align-items: center; gap: 10px; }
+    .nav-btn:hover { background: rgba(255, 255, 255, 0.07); color: #ffffff; }
+    .nav-btn.active { background: #172b42; color: #ffffff; font-weight: 600; box-shadow: inset 3px 0 0 var(--red); }
+    .nav-badge { background: var(--red); color: #ffffff; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px; }
+    .sidebar-footer { padding: 14px 16px; border-top: 1px solid rgba(255, 255, 255, 0.08); font-size: 11px; color: #64748b; text-align: center; }
+    .main-area { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .topbar { background: #ffffff; border-bottom: 1px solid var(--border); padding: 12px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; position: sticky; top: 0; z-index: 20; }
+    .filter-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .filter-label { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 12px; color: var(--text-main); text-transform: uppercase; }
+    .date-field { display: inline-flex; align-items: center; gap: 6px; color: var(--text-muted); font-size: 12px; font-weight: 500; }
+    .date-field input[type="date"], .control-input, .control-select { border: 1px solid #cbd5e1; border-radius: 8px; padding: 6px 10px; font-size: 12.5px; color: var(--text-main); background: #ffffff; outline: none; font-family: inherit; }
+    .date-field input[type="date"]:focus, .control-input:focus, .control-select:focus { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15); }
+    .time-input { border: 1px solid #cbd5e1; border-radius: 7px; padding: 5px 8px; font-size: 12.5px; font-weight: 700; color: var(--navy-900); background: #f8fafc; width: 105px; font-family: inherit; outline: none; }
+    .time-input:focus { border-color: var(--blue); background: #ffffff; box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15); }
+    .time-input.filled { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
+    .btn { border: 1px solid #cbd5e1; background: #ffffff; color: var(--text-main); border-radius: 8px; padding: 6px 11px; font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: all 0.15s ease; }
+    .btn:hover { background: #f8fafc; border-color: #94a3b8; }
+    .btn-primary { background: var(--blue); border-color: var(--blue); color: #ffffff; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-navy { background: var(--navy-800); border-color: var(--navy-800); color: #ffffff; }
+    .btn-navy:hover { background: var(--navy-700); }
+    .btn-green { background: var(--green); border-color: var(--green); color: #ffffff; }
+    .btn-green:hover { background: #059669; }
+    .btn-amber { background: #fffbeb; border-color: #fcd34d; color: #b45309; }
+    .btn-amber:hover { background: #fef3c7; }
+    .btn-danger { background: #fff1f2; border-color: #fda4af; color: var(--red-text); }
+    .btn-danger:hover { background: #ffe4e6; }
+    .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .status-pill { display: inline-flex; align-items: center; gap: 7px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #047857; padding: 6px 13px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; }
+    .lock-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; }
+    .lock-pill.unlocked { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
+    .sub-filter-bar { background: #f8fafc; border-bottom: 1px solid var(--border); padding: 10px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .sub-filter-inputs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .content-wrap { padding: 20px 24px 36px; display: flex; flex-direction: column; gap: 20px; max-width: 100%; }
+    .tab-section { display: none; flex-direction: column; gap: 20px; }
+    .tab-section.active { display: flex; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+    .kpi-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    @media (max-width: 1200px) { .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 768px) { .kpi-grid, .kpi-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sidebar { display: none; } }
+    .kpi-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 15px 16px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04); border-top-width: 4px; display: flex; flex-direction: column; justify-content: space-between; }
+    .kpi-navy { border-top-color: var(--navy-800); } .kpi-green { border-top-color: var(--green); } .kpi-red { border-top-color: var(--red); } .kpi-amber { border-top-color: var(--amber); } .kpi-blue { border-top-color: var(--blue); } .kpi-purple { border-top-color: var(--purple); }
+    .kpi-title { font-size: 12px; font-weight: 600; color: #475569; }
+    .kpi-value { font-size: 26px; font-weight: 800; margin: 6px 0 4px; letter-spacing: -0.5px; }
+    .kpi-navy .kpi-value { color: var(--navy-800); } .kpi-green .kpi-value { color: var(--green); } .kpi-red .kpi-value { color: var(--red); } .kpi-amber .kpi-value { color: var(--amber); } .kpi-blue .kpi-value { color: var(--blue); } .kpi-purple .kpi-value { color: var(--purple); }
+    .kpi-sub { font-size: 11px; color: var(--text-muted); }
+    .charts-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; }
+    @media (max-width: 1100px) { .charts-grid { grid-template-columns: 1fr; } }
+    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04); min-width: 0; }
+    .card-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .card-title { font-size: 15px; font-weight: 700; color: var(--text-main); }
+    .card-subtitle { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .chart-canvas-box { position: relative; height: 280px; width: 100%; }
+    .overview-bottom-grid { display: grid; grid-template-columns: 1.1fr 1.1fr; gap: 16px; }
+    @media (max-width: 1100px) { .overview-bottom-grid { grid-template-columns: 1fr; } }
+    .ranking-list { display: flex; flex-direction: column; gap: 10px; }
+    .ranking-item { border: 1px solid var(--border); border-radius: 10px; padding: 11px 14px; background: #ffffff; }
+    .ranking-top { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 13px; gap: 8px; }
+    .ranking-meta { font-size: 11.5px; color: var(--text-muted); margin: 3px 0 8px; }
+    .progress-track { width: 100%; height: 6px; background: #f1f5f9; border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 999px; }
+    .he-accordion-group { border: 1px solid #cbd5e1; border-radius: 10px; background: #ffffff; overflow: hidden; }
+    .he-accordion-header { width: 100%; background: #f8fafc; border: none; padding: 12px 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; text-align: left; transition: background 0.15s ease; }
+    .he-accordion-header:hover { background: #eff6ff; }
+    .he-accordion-body { display: none; padding: 12px 14px; border-top: 1px solid var(--border); flex-direction: column; gap: 10px; background: #ffffff; }
+    .he-accordion-group.expanded .he-accordion-body { display: flex; }
+    .he-accordion-grid-body { display: none; padding: 14px; border-top: 1px solid var(--border); grid-template-columns: repeat(auto-fill, minmax(305px, 1fr)); gap: 10px; background: #ffffff; }
+    .he-accordion-group.expanded .he-accordion-grid-body { display: grid; }
+    .table-scroll { width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: #ffffff; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th { background: #f8fafc; color: #475569; font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; padding: 11px 12px; border-bottom: 1px solid var(--border); border-right: 1px solid #f1f5f9; white-space: nowrap; text-align: left; }
+    td { padding: 9px 12px; border-bottom: 1px solid #f1f5f9; border-right: 1px solid #f8fafc; vertical-align: middle; white-space: nowrap; }
+    tr:hover td { background-color: #f8fafc; }
+    .sector-group-row td { background: #f1f5f9 !important; color: var(--navy-900); font-weight: 800; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; border-top: 1px solid #cbd5e1; border-bottom: 1px solid #cbd5e1; }
+    .sticky-col-name { position: sticky; left: 0; z-index: 5; background: #ffffff; font-weight: 600; color: var(--text-main); min-width: 245px; max-width: 265px; border-right: 1px solid var(--border); }
+    th.sticky-col-name { background: #f8fafc; z-index: 6; }
+    tr:hover td.sticky-col-name { background: #f8fafc; }
+    .editable-chip { display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 7px; padding: 5px 9px; min-width: 150px; max-width: 230px; cursor: pointer; color: var(--text-main); font-size: 12px; transition: all 0.12s ease; }
+    .editable-chip:hover { border-color: var(--blue); background: #eff6ff; }
+    .editable-chip.empty { color: #94a3b8; font-style: italic; }
+    .chamada-cell { display: inline-flex; align-items: center; gap: 5px; }
+    .status-select { border-radius: 7px; padding: 5px 8px; font-size: 12px; font-weight: 600; border: 1px solid #cbd5e1; background: #ffffff; color: #475569; cursor: pointer; min-width: 132px; outline: none; }
+    .status-select.st-presente { background: var(--green-bg); border-color: #86efac; color: var(--green-text); }
+    .status-select.st-falta { background: var(--red-bg); border-color: #fda4af; color: var(--red-text); }
+    .status-select.st-atestado { background: var(--amber-bg); border-color: #fcd34d; color: var(--amber-text); }
+    .status-select.st-folga { background: var(--blue-bg); border-color: #93c5fd; color: var(--blue-text); }
+    .status-select.st-ferias { background: var(--purple-bg); border-color: #c4b5fd; color: var(--purple-text); }
+    .status-select.st-afastamento { background: var(--slate-bg); border-color: #94a3b8; color: var(--slate-text); }
+    .status-select.st-abonado_hh { background: #ecfeff; border-color: #67e8f9; color: #0e7490; }
+    .badge-abonado_hh { background: #ecfeff; color: #0e7490; }
+    .status-select.locked-range { cursor: not-allowed; opacity: 0.92; }
+    .icon-btn { width: 27px; height: 27px; border-radius: 7px; border: 1px solid #e2e8f0; background: #f8fafc; color: #94a3b8; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 13px; transition: all 0.12s ease; flex-shrink: 0; }
+    .icon-btn:hover { border-color: #cbd5e1; color: #475569; }
+    .icon-btn.star-active { background: #fef3c7; border-color: #f59e0b; color: #d97706; }
+    .icon-btn.cal-active { background: #ede9fe; border-color: #8b5cf6; color: #6d28d9; }
+    .until-tag { display: block; font-size: 10px; color: #6d28d9; font-weight: 600; margin-top: 2px; }
+    .obs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 12px; }
+    .obs-card { border: 1px solid var(--border); border-left: 4px solid var(--amber); border-radius: 10px; padding: 13px 15px; background: #ffffff; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+    .obs-card.he-card { border-left-color: var(--blue); }
+    .obs-card.he-card.concedida { border-left-color: var(--green); }
+    .obs-card.he-card.vendida { border-left-color: var(--amber); background: #fffdf7; }
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .badge-presente { background: var(--green-bg); color: var(--green-text); }
+    .badge-falta { background: var(--red-bg); color: var(--red-text); }
+    .badge-atestado { background: var(--amber-bg); color: var(--amber-text); }
+    .badge-folga { background: var(--blue-bg); color: var(--blue-text); }
+    .badge-ferias { background: var(--purple-bg); color: var(--purple-text); }
+    .badge-afastamento { background: var(--slate-bg); color: var(--slate-text); }
+    .he-col-header { min-width: 225px; white-space: normal; vertical-align: top; }
+    .he-col-title { font-size: 12.5px; font-weight: 800; color: var(--navy-900); text-transform: none; margin: 4px 0 2px; }
+    .he-col-obs { font-size: 10.5px; font-weight: 400; color: var(--text-muted); text-transform: none; margin-top: 4px; }
+    .he-check-wrap { display: inline-flex; align-items: center; gap: 8px; padding: 5px 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; cursor: pointer; font-weight: 600; font-size: 12px; }
+    .he-check-wrap.checked { background: #dbeafe; border-color: #60a5fa; color: #1e40af; }
+    .train-check-wrap { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; cursor: pointer; font-weight: 600; font-size: 12px; color: #475569; }
+    .train-check-wrap.trained { background: var(--green-bg); border-color: #86efac; color: var(--green-text); }
+    .he-alert-tag { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; padding: 2px 7px; border-radius: 6px; font-size: 10.5px; font-weight: 700; white-space: normal; max-width: 220px; }
+    .he-alert-ferias { background: var(--purple-bg); color: var(--purple-text); border: 1px solid #ddd6fe; }
+    .he-alert-atestado { background: var(--amber-bg); color: var(--amber-text); border: 1px solid #fde68a; }
+    .he-alert-afastamento { background: var(--slate-bg); color: var(--slate-text); border: 1px solid #cbd5e1; }
+    .finalized-strip { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; }
+    .finalized-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(275px, 1fr)); gap: 10px; margin-top: 10px; }
+    .finalized-mini-card { background: #ffffff; border: 1px solid #cbd5e1; border-left: 4px solid var(--green); border-radius: 9px; padding: 10px 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+    .print-sheet { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 22px; }
+    .print-header-banner { background: var(--navy-900); color: #ffffff; padding: 16px 20px; border-radius: 10px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .print-mini-kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+    @media (max-width: 900px) { .print-mini-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .print-mini-box { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; text-align: center; background: #f8fafc; }
+    .print-mini-box strong { display: block; font-size: 17px; color: var(--navy-900); }
+    .print-mini-box span { font-size: 11px; color: var(--text-muted); }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(2, 14, 28, 0.55); display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
+    .modal-backdrop.open { display: flex; }
+    .modal-box { background: #ffffff; border-radius: 14px; width: 100%; max-width: 450px; padding: 20px; box-shadow: 0 20px 35px rgba(2, 14, 28, 0.25); border: 1px solid var(--border); max-height: 90vh; overflow-y: auto; }
+    .modal-box.wide { max-width: 680px; }
+    .modal-title { font-size: 16px; font-weight: 800; color: var(--navy-900); }
+    .modal-desc { font-size: 12.5px; color: var(--text-muted); margin-top: 4px; margin-bottom: 14px; }
+    .form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .form-group label { font-size: 12px; font-weight: 700; color: #334155; }
+    .form-group textarea { border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 10px; font-family: inherit; font-size: 13px; resize: vertical; min-height: 80px; outline: none; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+    .empty-state { text-align: center; padding: 28px 16px; color: var(--text-muted); font-size: 13px; border: 1px dashed #cbd5e1; border-radius: 10px; background: #f8fafc; }
+    .status-chips-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+    .time-input.auto-alt { background: #f0fdf4; border-color: #86efac; color: #15803d; border-style: dashed; }
+    .auto-janta-tag { font-size: 10px; color: #15803d; font-weight: 600; margin-top: 2px; }
+    .sector-impact-box { margin-top: 12px; border-radius: 10px; padding: 11px 13px; border: 1px solid #cbd5e1; background: #f8fafc; font-size: 12px; }
+    .sector-impact-box.warn { background: #fff1f2; border-color: #fda4af; color: #9f1239; }
+    .sector-impact-box.ok { background: #f0fdf4; border-color: #86efac; color: #166534; }
+    .sector-impact-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 8px 0; }
+    .sector-impact-stat { background: rgba(255,255,255,0.85); border: 1px solid rgba(15,23,42,0.08); border-radius: 7px; padding: 6px 8px; text-align: center; }
+    .sector-impact-stat strong { display: block; font-size: 15px; }
+    .sector-impact-stat span { font-size: 10.5px; color: #475569; }
+    @media print { .sidebar, .topbar, .sub-filter-bar, .no-print { display: none !important; } .content-wrap { padding: 0; } .print-sheet { border: none; padding: 0; } }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <aside class="sidebar">
+      <div>
+        <div class="brand-box">
+          <div class="brand-title">CHAMADA <span>T3</span></div>
+          <div class="brand-sub">LOGISTICS</div>
+          <div class="brand-caption">Controle de Equipe &amp; Presença</div>
+        </div>
+        <nav class="nav-list">
+          <button class="nav-btn active" data-tab="visao-geral" onclick="switchTab('visao-geral')"><span class="nav-btn-left">📊 Visão Geral</span></button>
+          <button class="nav-btn" data-tab="chamada" onclick="switchTab('chamada')"><span class="nav-btn-left">📋 Chamada</span></button>
+          <button class="nav-btn" data-tab="hora-extra" onclick="switchTab('hora-extra')"><span class="nav-btn-left">⏱️ Hora Extra</span><span class="nav-badge" id="badgeFolgaPendente" style="display:none;">0</span></button>
+          <button class="nav-btn" data-tab="janta" onclick="switchTab('janta')"><span class="nav-btn-left">🍽️ Janta</span></button>
+          <button class="nav-btn" data-tab="treinamento" onclick="switchTab('treinamento')"><span class="nav-btn-left">🎓 Treinamento</span></button>
+          <button class="nav-btn" data-tab="cadastro" onclick="switchTab('cadastro')"><span class="nav-btn-left">👥 Cadastro</span></button>
+          <button class="nav-btn" data-tab="observacoes" onclick="switchTab('observacoes')"><span class="nav-btn-left">★ Observações</span></button>
+          <button class="nav-btn" data-tab="print" onclick="switchTab('print')"><span class="nav-btn-left">📸 Print</span></button>
+        </nav>
+      </div>
+      <div class="sidebar-footer">Uso Local no Computador<br />Excel/dados_chamada_t3.xlsx<br />Data Base: <strong id="footerTodayLabel" style="color:#cbd5e1;"></strong></div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="filter-group">
+          <span class="filter-label">📅 DATA:</span>
+          <label class="date-field">De: <input type="date" id="filterStartDate" onchange="onDateFilterChange()" /></label>
+          <label class="date-field">Até: <input type="date" id="filterEndDate" onchange="onDateFilterChange()" /></label>
+          <button class="btn" onclick="setQuickFilter('today')">Hoje</button>
+          <button class="btn" onclick="setQuickFilter('dec2026')">Dez/2026</button>
+        </div>
+        <div class="topbar-right">
+          <input type="file" id="excelFileInput" accept=".xlsx,.xls" style="display:none;" onchange="handleExcelFileImport(event)" />
+          <button class="btn btn-navy" onclick="document.getElementById('excelFileInput').click()" title="Importar planilha Excel/dados_chamada_t3.xlsx do seu computador">📂 Carregar Excel</button>
+          <button class="btn btn-green" onclick="downloadExcelFile()" title="Salvar cópia atualizada na planilha Excel">💾 Salvar Excel (.xlsx)</button>
+          <button class="lock-pill" id="lockStatusBtn" onclick="toggleSessionLock()">🔒 Edição Bloqueada (Senha)</button>
+          <div class="status-pill"><span class="status-dot"></span><span id="dataSyncStatusText">Salvo Localmente</span></div>
+        </div>
+      </header>
+
+      <div class="sub-filter-bar">
+        <div class="sub-filter-inputs">
+          <strong style="font-size:12px; color:#334155;">🔎 Filtros de Equipe:</strong>
+          <input type="text" id="filterNameInput" class="control-input" placeholder="Filtrar por nome..." style="min-width: 210px;" oninput="renderAll()" />
+          <select id="filterSetorSelect" class="control-select" style="min-width: 185px;" onchange="renderAll()">
+            <option value="">Todos os Setores</option>
+            <option value="Rework">Rework</option>
+            <option value="Adm">Adm</option>
+            <option value="GV">GV</option>
+            <option value="Hot melt">Hot melt</option>
+            <option value="Transpaleteira">Transpaleteira</option>
+          </select>
+          <button class="btn" onclick="clearPeopleFilters()">Limpar Filtros</button>
+        </div>
+        <div style="font-size:12px; color:#64748b;" id="filteredCountLabel">Exibindo 28 de 28 colaboradores</div>
+      </div>
+
+      <main class="content-wrap">
+        <!-- 1. VISÃO GERAL -->
+        <section class="tab-section active" id="tab-visao-geral">
+          <div class="kpi-grid">
+            <div class="kpi-card kpi-navy"><div class="kpi-title">Presentes</div><div class="kpi-value" id="kpiPresente">0</div><div class="kpi-sub" id="kpiPresenteSub">0,0% dos registros no período</div></div>
+            <div class="kpi-card kpi-red"><div class="kpi-title">Faltas</div><div class="kpi-value" id="kpiFalta">0</div><div class="kpi-sub" id="kpiFaltaSub">0,0% de absenteísmo por falta</div></div>
+            <div class="kpi-card kpi-amber"><div class="kpi-title">Atestados</div><div class="kpi-value" id="kpiAtestado">0</div><div class="kpi-sub" id="kpiAtestadoSub">0,0% dos registros no período</div></div>
+            <div class="kpi-card kpi-blue"><div class="kpi-title">Folgas</div><div class="kpi-value" id="kpiFolga">0</div><div class="kpi-sub" id="kpiFolgaSub">0,0% dos registros no período</div></div>
+            <div class="kpi-card kpi-green"><div class="kpi-title">Férias / Afastamento</div><div class="kpi-value" id="kpiFeriasAfast">0</div><div class="kpi-sub" id="kpiFeriasAfastSub">0 férias • 0 afastamentos</div></div>
+          </div>
+
+          <div class="charts-grid">
+            <div class="card"><div class="card-header"><div><div class="card-title">Quantidade de Faltas por Mês (Pareto)</div><div class="card-subtitle">Barras de quantidade mensal e linha de % Acumulada dentro do período filtrado</div></div></div><div class="chart-canvas-box"><canvas id="chartFaltasMes"></canvas></div></div>
+            <div class="card"><div class="card-header"><div><div class="card-title">Quantidade de Faltas por Setor</div><div class="card-subtitle">Distribuição de faltas por setor (Rework, Adm, GV, Hot melt, Transpaleteira)</div></div></div><div class="chart-canvas-box"><canvas id="chartFaltasSetor"></canvas></div></div>
+          </div>
+
+          <div class="overview-bottom-grid">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">📋 Ausências e Ocorrências por Colaborador</div>
+                  <div class="card-subtitle">Faltas, Folgas, Férias, Atestados e Afastamentos no período (exceto Presentes)</div>
+                </div>
+              </div>
+              <div id="topAusenciasContainer" class="ranking-list"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">⏱️ Direito a Folga — Hora Extra Realizada</div>
+                  <div class="card-subtitle">Clique no dia de hora extra para estender ou minimizar a lista de colaboradores</div>
+                </div>
+              </div>
+              <div id="overviewHeFolgaContainer" class="ranking-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. CHAMADA -->
+        <section class="tab-section" id="tab-chamada">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Lista de Chamada T3</div>
+                <div class="card-subtitle" id="chamadaSubtitle"></div>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+                <label style="font-size:12px; font-weight:700; color:#334155;">📌 Filtrar Status:</label>
+                <select id="filterChamadaStatusSelect" class="control-select" style="min-width: 195px;" onchange="renderAll()">
+                  <option value="">Todos os Status</option>
+                  <option value="presente">Presente</option>
+                  <option value="falta">Falta</option>
+                  <option value="atestado">Atestado</option>
+                  <option value="folga">Folga</option>
+                  <option value="ferias">Férias</option>
+                  <option value="afastamento">Afastamento</option>
+                  <option value="sem_registro">Sem Registro (— Selecionar —)</option>
+                </select>
+                <button class="btn" onclick="clearChamadaStatusFilter()">Limpar Status</button>
+              </div>
+            </div>
+            <div class="table-scroll"><table id="chamadaTable"><thead id="chamadaThead"></thead><tbody id="chamadaTbody"></tbody></table></div>
+          </div>
+        </section>
+
+        <!-- 3. HORA EXTRA -->
+        <section class="tab-section" id="tab-hora-extra">
+          <div class="card"><div class="card-header"><div><div class="card-title">⏱️ Controle de Hora Extra</div><div class="card-subtitle">Mostra automaticamente se o colaborador está de Férias ou Atestado na data • Clique em <strong>✓ Finalizar</strong> para minimizar o dia</div></div><button class="btn btn-primary" onclick="openOvertimeDayModal()">+ Cadastrar Dia de Hora Extra</button></div><div id="finalizedHeContainer"></div><div id="overtimeTableWrapper"></div></div>
+        </section>
+
+        <!-- 4. JANTA -->
+        <section class="tab-section" id="tab-janta">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">🍽️ Controle de Horário da Janta por Setor (Intercalado Automático)</div>
+                <div class="card-subtitle" id="jantaSubtitle">Defina apenas a 1ª data (ex.: 01:30) — nos dias seguintes o sistema intercala automaticamente entre 01:30 e 02:30 (tracejado verde)</div>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+                <input type="time" id="bulkJantaTimeInput" class="time-input" value="01:30" />
+                <button class="btn btn-navy" onclick="applyBulkJantaTime()">⚡ Definir 1º Dia (Início do Ciclo)</button>
+                <button class="btn btn-danger" onclick="clearBulkJantaTime()">🧹 Limpar Horários nos Filtrados</button>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table id="jantaTable">
+                <thead id="jantaThead"></thead>
+                <tbody id="jantaTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. TREINAMENTO -->
+        <section class="tab-section" id="tab-treinamento">
+          <div class="kpi-grid-3">
+            <div class="kpi-card kpi-blue"><div class="kpi-title">Treinados em GV</div><div class="kpi-value" id="kpiTrainGv">0</div><div class="kpi-sub" id="kpiTrainGvSub">0,0% da equipe filtrada</div></div>
+            <div class="kpi-card kpi-green"><div class="kpi-title">Treinados em Rework</div><div class="kpi-value" id="kpiTrainRework">0</div><div class="kpi-sub" id="kpiTrainReworkSub">0,0% da equipe filtrada</div></div>
+            <div class="kpi-card kpi-purple"><div class="kpi-title">Treinados em Hot melt</div><div class="kpi-value" id="kpiTrainHotmelt">0</div><div class="kpi-sub" id="kpiTrainHotmeltSub">0,0% da equipe filtrada</div></div>
+          </div>
+          <div class="card"><div class="card-header"><div><div class="card-title">🎓 Matriz de Treinamento da Equipe</div><div class="card-subtitle">Marque os processos em que cada colaborador já está treinado (GV, Rework, Hot melt)</div></div></div><div class="table-scroll"><table><thead><tr><th class="sticky-col-name">Colaborador</th><th>Setor Atual</th><th>Treinamento: GV</th><th>Treinamento: Rework</th><th>Treinamento: Hot melt</th></tr></thead><tbody id="treinamentoTbody"></tbody></table></div></div>
+        </section>
+
+        <!-- 6. CADASTRO -->
+        <section class="tab-section" id="tab-cadastro">
+          <div class="card"><div class="card-header"><div><div class="card-title">Cadastro da Equipe</div><div class="card-subtitle">Selecione o Setor, edite Telefone/Endereço ou adicione/exclua colaboradores no canto direito</div></div><button class="btn btn-primary" onclick="openAddEmployeeModal()">+ Adicionar Colaborador</button></div><div class="table-scroll"><table><thead><tr><th class="sticky-col-name">Colaborador</th><th>Setor</th><th>Telefone</th><th>Endereço</th><th style="text-align:right;">Ações</th></tr></thead><tbody id="cadastroTbody"></tbody></table></div></div>
+        </section>
+
+        <!-- 7. OBSERVAÇÕES -->
+        <section class="tab-section" id="tab-observacoes">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">⏱️ Folgas Referentes a Hora Extra (Dias Já Realizados)</div>
+                <div class="card-subtitle">Clique no cabeçalho de cada hora extra para estender ou minimizar • Marque a data da folga (lança na Chamada) ou clique no lápis ✏️ para vender a folga</div>
+              </div>
+            </div>
+            <div id="obsHeFolgaContainer" class="ranking-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">💰 Folgas Vendidas (Referentes à Hora Extra)</div>
+                <div class="card-subtitle">Folgas convertidas em venda — não entram como dia de folga na Chamada</div>
+              </div>
+            </div>
+            <div id="obsSoldFolgasContainer" class="obs-grid"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">★ Observações Diárias da Chamada</div>
+                <div class="card-subtitle">Observações registradas nas datas dentro do filtro selecionado</div>
+              </div>
+            </div>
+            <div id="obsListContainer" class="obs-grid"></div>
+          </div>
+        </section>
+
+        <!-- 8. PRINT -->
+        <section class="tab-section" id="tab-print">
+          <div class="card no-print" style="padding: 12px 18px;"><div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;"><div><strong>Modo Compartilhamento / Print</strong></div><div style="display:flex; gap:8px;"><button class="btn btn-navy" id="btnToggleFullscreenPrint" onclick="togglePrintFullscreen()">🖥️ Modo Tela Cheia para Print</button><button class="btn btn-primary" onclick="window.print()">🖨️ Imprimir / Salvar PDF</button></div></div></div>
+          <div class="print-sheet" id="printSheetArea"><div class="print-header-banner"><div><div style="font-size:18px; font-weight:800;">CHAMADA T3 — Relatório de Presença e Observações</div><div style="font-size:12px; color:#cbd5e1; margin-top:2px;" id="printPeriodLabel"></div></div><div style="text-align:right; font-size:11.5px; color:#cbd5e1;" id="printGeneratedAt"></div></div><div class="print-mini-kpis" id="printMiniKpis"></div><div class="table-scroll"><table><thead id="printThead"></thead><tbody id="printTbody"></tbody></table></div></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL SENHA -->
+  <div class="modal-backdrop" id="passwordModal"><div class="modal-box"><div class="modal-title">🔒 Autorização Necessária</div><div class="modal-desc">Digite a senha para liberar modificações no CHAMADA T3:</div><div class="form-group"><label for="passwordInput">Senha de Acesso</label><input type="password" id="passwordInput" class="control-input" placeholder="Digite a senha..." onkeydown="if(event.key==='Enter') confirmPasswordModal()" /></div><div id="passwordErrorMsg" style="color:#e11d48; font-size:12px; font-weight:600; display:none;">Senha incorreta. Tente novamente.</div><div class="modal-actions"><button class="btn" onclick="closeModal('passwordModal')">Cancelar</button><button class="btn btn-primary" onclick="confirmPasswordModal()">Confirmar Senha</button></div></div></div>
+
+  <!-- MODAL DATA DA FOLGA CONCEDIDA (H.E.) -->
+  <div class="modal-backdrop" id="grantFolgaModal">
+    <div class="modal-box wide">
+      <div class="modal-title">🎁 Conceder Folga de Hora Extra</div>
+      <div class="modal-desc" id="grantFolgaDesc"></div>
+      <div class="form-group">
+        <label for="grantFolgaDateInput">Qual dia você vai dar a folga?</label>
+        <input type="date" id="grantFolgaDateInput" class="control-input" onchange="updateGrantFolgaSectorPreview()" />
+      </div>
+      <div id="grantFolgaSectorPreview"></div>
+      <div style="font-size:11.5px; color:#1d4ed8; background:#eff6ff; padding:8px 10px; border-radius:8px; border:1px solid #bfdbfe; margin-top:10px;">
+        Ao confirmar, o status <strong>Folga</strong> será lançado automaticamente na <strong>Chamada</strong> nesta data (com observação referente à Hora Extra).
+      </div>
+      <div class="modal-actions">
+        <button class="btn" onclick="closeModal('grantFolgaModal')">Cancelar</button>
+        <button class="btn btn-green" onclick="confirmGrantFolgaModal()">✓ Confirmar Folga na Chamada</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL VENDER FOLGA (LÁPIS) -->
+  <div class="modal-backdrop" id="sellFolgaModal">
+    <div class="modal-box">
+      <div class="modal-title">✏️ Vender Folga de Hora Extra</div>
+      <div class="modal-desc" id="sellFolgaDesc"></div>
+      <div class="form-group">
+        <label for="sellFolgaObsInput">Observação da venda (opcional)</label>
+        <textarea id="sellFolgaObsInput" placeholder="Ex.: Folga vendida / paga em folha conforme combinado com o colaborador..."></textarea>
+      </div>
+      <div style="font-size:11.5px; color:#b45309; background:#fffbeb; padding:8px 10px; border-radius:8px; border:1px solid #fde68a;">
+        Esta folga <strong>não</strong> será lançada como folga na Chamada e ficará registrada na seção <strong>💰 Folgas Vendidas</strong> da aba Observações.
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-danger" id="btnCancelSoldFolga" style="display:none;" onclick="cancelSoldFolgaModal()">Desfazer Venda</button>
+        <button class="btn" onclick="closeModal('sellFolgaModal')">Cancelar</button>
+        <button class="btn btn-primary" onclick="confirmSellFolgaModal()">💰 Confirmar Venda de Folga</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL EDITAR / ABONAR FALTA COM H.H. -->
+  <div class="modal-backdrop" id="editHeFolgaModal">
+    <div class="modal-box">
+      <div class="modal-title">✏️ Editar Registro / Abonar Falta com H.H.</div>
+      <div class="modal-desc" id="editHeFolgaDesc"></div>
+      <div class="form-group">
+        <label for="editHeFaltaDateInput">Data da Falta a Abonar (se aplicável)</label>
+        <input type="date" id="editHeFaltaDateInput" class="control-input" />
+      </div>
+      <div class="form-group">
+        <label for="editHeAbonoHoursInput">Horas de H.H. usadas para abono</label>
+        <input type="number" step="0.5" min="0" id="editHeAbonoHoursInput" class="control-input" placeholder="Ex.: 8" />
+      </div>
+      <div class="form-group">
+        <label for="editHeAbonoObsInput">Observação do Ajuste / Abono</label>
+        <textarea id="editHeAbonoObsInput" placeholder="Ex.: Falta do dia abonada com H.H. realizada..."></textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" onclick="closeModal('editHeFolgaModal')">Cancelar</button>
+        <button class="btn btn-navy" onclick="confirmAbonarFaltaComHH()">⏱️ Abonar Falta com H.H.</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ADICIONAR COLABORADOR -->
+  <div class="modal-backdrop" id="addEmployeeModal"><div class="modal-box"><div class="modal-title">➕ Adicionar Colaborador</div><div class="form-group"><label for="newEmpNameInput">Nome Completo</label><input type="text" id="newEmpNameInput" class="control-input" /></div><div class="form-group"><label for="newEmpSetorSelect">Setor</label><select id="newEmpSetorSelect" class="control-select"><option value="">— Selecionar Setor —</option><option value="Rework">Rework</option><option value="Adm">Adm</option><option value="GV">GV</option><option value="Hot melt">Hot melt</option><option value="Transpaleteira">Transpaleteira</option></select></div><div class="form-group"><label for="newEmpTelInput">Telefone</label><input type="text" id="newEmpTelInput" class="control-input" /></div><div class="form-group"><label for="newEmpEndInput">Endereço</label><input type="text" id="newEmpEndInput" class="control-input" /></div><div class="modal-actions"><button class="btn" onclick="closeModal('addEmployeeModal')">Cancelar</button><button class="btn btn-primary" onclick="confirmAddEmployee()">Adicionar</button></div></div></div>
+
+  <!-- MODAL EDITAR CAMPO -->
+  <div class="modal-backdrop" id="fieldModal"><div class="modal-box"><div class="modal-title" id="fieldModalTitle">Editar Campo</div><div class="modal-desc" id="fieldModalDesc"></div><div class="form-group"><label id="fieldModalLabel">Valor</label><input type="text" id="fieldModalInput" class="control-input" onkeydown="if(event.key==='Enter') saveFieldModal()" /></div><div class="modal-actions"><button class="btn" onclick="closeModal('fieldModal')">Cancelar</button><button class="btn btn-primary" onclick="saveFieldModal()">Salvar</button></div></div></div>
+
+  <!-- MODAL OBSERVAÇÃO -->
+  <div class="modal-backdrop" id="obsModal"><div class="modal-box"><div class="modal-title">★ Observação do Dia</div><div class="modal-desc" id="obsModalDesc"></div><div class="form-group"><label for="obsModalTextarea">Observação (deixe em branco para remover)</label><textarea id="obsModalTextarea"></textarea></div><div class="modal-actions"><button class="btn" onclick="closeModal('obsModal')">Cancelar</button><button class="btn btn-primary" onclick="saveObsModal()">Salvar Observação</button></div></div></div>
+
+  <!-- MODAL PERÍODO -->
+  <div class="modal-backdrop" id="rangeModal"><div class="modal-box"><div class="modal-title">📅 Período de Ausência Prolongada</div><div class="modal-desc" id="rangeModalDesc"></div><div class="form-group"><label for="rangeEndDateInput">Data Final (até quando vai ficar):</label><input type="date" id="rangeEndDateInput" class="control-input" /></div><div class="modal-actions"><button class="btn" id="btnRemoveRange" style="color:#e11d48; border-color:#fda4af;" onclick="removeRangeLock()">Remover Trava</button><button class="btn" onclick="closeModal('rangeModal')">Cancelar</button><button class="btn btn-primary" onclick="saveRangeModal()">Salvar Período</button></div></div></div>
+
+  <!-- MODAL DIA HORA EXTRA -->
+  <div class="modal-backdrop" id="heDayModal"><div class="modal-box"><div class="modal-title" id="heDayModalTitle">⏱️ Configurar Dia de Hora Extra</div><div class="form-group"><label for="heDateInput">Data da Hora Extra</label><input type="date" id="heDateInput" class="control-input" /></div><div class="form-group"><label for="heTitleInput">Título do Dia</label><input type="text" id="heTitleInput" class="control-input" /></div><div class="form-group"><label for="heGrantsOffSelect">Gera direito a folga referente à hora extra?</label><select id="heGrantsOffSelect" class="control-select"><option value="sim">Sim — Tem direito a folga após realizar</option><option value="nao">Não — Sem direito a folga</option></select></div><div class="form-group"><label for="heObsInput">Observação da Hora Extra</label><textarea id="heObsInput"></textarea></div><div class="modal-actions"><button class="btn" id="btnDeleteHeDay" style="color:#e11d48; border-color:#fda4af; display:none;" onclick="deleteHeDay()">Excluir Dia</button><button class="btn" onclick="closeModal('heDayModal')">Cancelar</button><button class="btn btn-primary" onclick="saveHeDayModal()">Salvar Hora Extra</button></div></div></div>
+
+  <!-- MODAL VISUALIZAR DIA FINALIZADO -->
+  <div class="modal-backdrop" id="heViewModal"><div class="modal-box wide"><div class="modal-title" id="heViewModalTitle">📂 Detalhes da Hora Extra Finalizada</div><div class="modal-desc" id="heViewModalDesc"></div><div id="heViewModalBody"></div><div class="modal-actions"><button class="btn" id="btnReopenHeDay" onclick="reopenHeDayFromModal()">↩️ Reabrir na Tabela</button><button class="btn btn-primary" onclick="closeModal('heViewModal')">Fechar</button></div></div></div>
+
+  <script>
+    const STORAGE_KEY = "chamada_t3_local_v8";
+    const SYSTEM_PASS = "21314100";
+    const TODAY_ISO = "2026-12-14";
+    const SETORES_OPCOES = ["Rework", "Adm", "GV", "Hot melt", "Transpaleteira"];
+    const RAW_NAMES = [
+      "RICARDO EUGENIO LAURINDO", "ANA BEATRIZ DA SILVA GABRIEL", "CLAUDIO ALVES DA SILVA", "DALVA MARIA MOREIRA MENDES",
+      "FILIPE DE TARSO FERREIRA SOARES RIBEIRO", '"GABRIEL LINIKER BRITO AZEVEDO\n"', "GLADSTON APARECIDO SANTOS",
+      "IAN YUNES FERREIRA DIAS", "NATINAELI APARECIDA DE SOUZA", "RAFAELA GONCALVES NASCIMENTO", "THAIS OTAVIO MACHADO FARIAS",
+      "THIAGO SANTOS E SILVA", "VANESSA PAULINO NERY", "WESLEY LUCIANO GONCALVES TEIXEIRA", "YURI EDUARDO PEREIRA",
+      "BARBARA KELLY ARAUJO MANGIA", "MARCOS RONAN BRAZ", "ESTHER PATRICIA DA SILVA", "VITOR PAULO BERTOLDO",
+      "RONALDY LUIS DINIZ MADEIRA", "ROBSON JUSTINO DE OLIVEIRA", "AMANDA VITORIA SANTIAGO", "DANILO SILVA AQUILES DE TOLEDO",
+      "THIAGO DE OLIVEIRA FONSECA", " LUIGI DO VALLE QUINTANILHA CARDOSO", "ANA PAULA DONIZETI SILVA",
+      "EMERSON EMANUEL PEREIRA MARTINS SILVA", "RICHARD RIBEIRO NEVES DA SILVA"
+    ];
+    const STATUS_OPTIONS = [
+      { value: "", label: "— Selecionar —" }, { value: "presente", label: "Presente" }, { value: "falta", label: "Falta" },
+      { value: "abonado_hh", label: "Abonado (H.H.)" }, { value: "atestado", label: "Atestado" }, { value: "folga", label: "Folga" },
+      { value: "ferias", label: "Férias" }, { value: "afastamento", label: "Afastamento" }
+    ];
+    const EXTENDED_STATUSES = ["ferias", "afastamento", "atestado"];
+
+    function cleanName(raw) {
+      const cleaned = raw.replace(/["\n\r]/g, " ").replace(/\s+/g, " ").trim();
+      const lowers = new Set(["da", "de", "do", "das", "dos", "e"]);
+      return cleaned.toLowerCase().split(" ").map((w, idx) => (idx > 0 && lowers.has(w) ? w : w.charAt(0).toUpperCase() + w.slice(1))).join(" ");
+    }
+
+    function createEmptyState() {
+      const sortedNames = Array.from(new Set(RAW_NAMES.map(cleanName))).sort((a, b) => a.localeCompare(b, "pt-BR"));
+      const employees = {};
+      sortedNames.forEach((name) => {
+        employees[name] = { setor: "", telefone: "", endereco: "", trainGv: false, trainRework: false, trainHotmelt: false, records: {}, ranges: [] };
+      });
+      return { employees, overtimeDays: [], dinnerSchedule: {} };
+    }
+
+    let appState = loadLocalCacheState();
+    let isUnlocked = false, pendingAuthCallback = null, currentTab = "visao-geral";
+    let chartMesInstance = null, chartSetorInstance = null;
+    let activeFieldContext = null, activeObsContext = null, activeRangeContext = null, editingHeOldDate = null, viewingHeDate = null;
+    let activeGrantFolgaContext = null, activeSellFolgaContext = null;
+    const expandedOverviewHe = new Set(), expandedObsHe = new Set();
+
+    function normalizeState(parsed) {
+      if (!parsed || typeof parsed !== "object" || !parsed.employees) return createEmptyState();
+      if (!Array.isArray(parsed.overtimeDays)) parsed.overtimeDays = [];
+      if (!parsed.dinnerSchedule || typeof parsed.dinnerSchedule !== "object") parsed.dinnerSchedule = {};
+      parsed.overtimeDays.forEach((d) => {
+        if (typeof d.finalized !== "boolean") d.finalized = false;
+        if (!d.participants) d.participants = {};
+        Object.values(d.participants).forEach((p) => {
+          p.going = Boolean(p.going);
+          p.folgaDada = Boolean(p.folgaDada);
+          p.folgaDate = p.folgaDate || "";
+          p.folgaVendida = Boolean(p.folgaVendida);
+          p.vendaObs = p.vendaObs || "";
+        });
+      });
+      Object.values(parsed.employees).forEach((emp) => {
+        if (!emp.records) emp.records = {};
+        if (!Array.isArray(emp.ranges)) emp.ranges = [];
+        emp.trainGv = Boolean(emp.trainGv);
+        emp.trainRework = Boolean(emp.trainRework);
+        emp.trainHotmelt = Boolean(emp.trainHotmelt);
+      });
+      return parsed;
+    }
+
+    function loadLocalCacheState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return normalizeState(JSON.parse(raw));
+      } catch (e) {}
+      const fresh = createEmptyState();
+      saveState(fresh);
+      return fresh;
+    }
+
+    function saveState(stateToSave = appState) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(stateToSave));
+      const pillTxt = document.getElementById("dataSyncStatusText");
+      if (pillTxt) pillTxt.textContent = "Salvo Localmente";
+    }
+
+    /* EXCEL EXPORT / IMPORT LOCAL */
+    function buildWorkbookFromState(state = appState) {
+      const wb = XLSX.utils.book_new();
+      const names = Object.keys(state.employees).sort((a, b) => a.localeCompare(b, "pt-BR"));
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(names.map((name) => {
+        const e = state.employees[name];
+        return { Nome: name, Setor: e.setor || "", Telefone: e.telefone || "", Endereco: e.endereco || "", Treino_GV: e.trainGv ? "SIM" : "NAO", Treino_Rework: e.trainRework ? "SIM" : "NAO", Treino_Hot_melt: e.trainHotmelt ? "SIM" : "NAO" };
+      })), "Equipe");
+
+      const chamadasRows = [];
+      names.forEach((name) => {
+        const recs = state.employees[name].records || {};
+        Object.keys(recs).sort().forEach((dt) => {
+          const r = recs[dt];
+          if (r && (r.status || r.obs)) chamadasRows.push({ Nome: name, Data: dt, Status: r.status || "", Observacao: r.obs || "" });
+        });
+      });
+      if (!chamadasRows.length) chamadasRows.push({ Nome: "", Data: "", Status: "", Observacao: "" });
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(chamadasRows), "Chamadas");
+
+      const periodosRows = [];
+      names.forEach((name) => {
+        (state.employees[name].ranges || []).forEach((rng) => periodosRows.push({ ID: rng.id, Nome: name, Status: rng.status, Data_Inicio: rng.startDate, Data_Fim: rng.endDate }));
+      });
+      if (!periodosRows.length) periodosRows.push({ ID: "", Nome: "", Status: "", Data_Inicio: "", Data_Fim: "" });
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(periodosRows), "Periodos_Bloqueados");
+
+      const heDaysRows = (state.overtimeDays || []).map((d) => ({ Data: d.date, Titulo: d.title, Direito_Folga: d.grantsOff ? "SIM" : "NAO", Observacao: d.obs || "", Finalizado: d.finalized ? "SIM" : "NAO" }));
+      if (!heDaysRows.length) heDaysRows.push({ Data: "", Titulo: "", Direito_Folga: "", Observacao: "", Finalizado: "" });
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(heDaysRows), "Hora_Extra_Dias");
+
+      const hePartRows = [];
+      (state.overtimeDays || []).forEach((d) => {
+        Object.entries(d.participants || {}).forEach(([name, p]) => {
+          if (p.going || p.folgaDada || p.folgaVendida) {
+            hePartRows.push({
+              Data: d.date,
+              Nome: name,
+              Vai: p.going ? "SIM" : "NAO",
+              Folga_Dada: p.folgaDada ? "SIM" : "NAO",
+              Data_Folga: p.folgaDate || "",
+              Folga_Vendida: p.folgaVendida ? "SIM" : "NAO",
+              Obs_Venda: p.vendaObs || ""
+            });
+          }
+        });
+      });
+      if (!hePartRows.length) hePartRows.push({ Data: "", Nome: "", Vai: "", Folga_Dada: "", Data_Folga: "", Folga_Vendida: "", Obs_Venda: "" });
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(hePartRows), "Hora_Extra_Participantes");
+
+      const jantaRows = [];
+      const sched = state.dinnerSchedule || {};
+      Object.keys(sched).sort().forEach((dt) => {
+        const dayMap = sched[dt] || {};
+        Object.keys(dayMap).sort((a, b) => a.localeCompare(b, "pt-BR")).forEach((name) => {
+          const hr = String(dayMap[name] || "").trim();
+          if (hr && state.employees[name]) {
+            jantaRows.push({ Data: dt, Nome: name, Setor: state.employees[name].setor || "", Horario_Janta: hr });
+          }
+        });
+      });
+      if (!jantaRows.length) jantaRows.push({ Data: "", Nome: "", Setor: "", Horario_Janta: "" });
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(jantaRows), "Janta_Horarios");
+
+      return wb;
+    }
+
+    function parseWorkbookToState(wb) {
+      const equipeSheet = wb.Sheets["Equipe"]; if (!equipeSheet) return null;
+      const employees = {};
+      XLSX.utils.sheet_to_json(equipeSheet, { defval: "" }).forEach((row) => {
+        const name = String(row.Nome || "").trim(); if (!name) return;
+        employees[name] = {
+          setor: String(row.Setor || "").trim(),
+          telefone: String(row.Telefone || "").trim(),
+          endereco: String(row.Endereco || "").trim(),
+          trainGv: String(row.Treino_GV || "").toUpperCase() === "SIM",
+          trainRework: String(row.Treino_Rework || "").toUpperCase() === "SIM",
+          trainHotmelt: String(row.Treino_Hot_melt || "").toUpperCase() === "SIM",
+          records: {},
+          ranges: []
+        };
+      });
+      if (!Object.keys(employees).length) return null;
+
+      if (wb.Sheets["Chamadas"]) XLSX.utils.sheet_to_json(wb.Sheets["Chamadas"], { defval: "" }).forEach((r) => {
+        const n = String(r.Nome || "").trim(), d = String(r.Data || "").trim();
+        if (n && d && employees[n]) employees[n].records[d] = { status: String(r.Status || "").trim(), obs: String(r.Observacao || "").trim() };
+      });
+      if (wb.Sheets["Periodos_Bloqueados"]) XLSX.utils.sheet_to_json(wb.Sheets["Periodos_Bloqueados"], { defval: "" }).forEach((r) => {
+        const n = String(r.Nome || "").trim(), s = String(r.Data_Inicio || "").trim(), e = String(r.Data_Fim || "").trim();
+        if (n && s && e && employees[n]) employees[n].ranges.push({ id: String(r.ID || "rng_" + Math.random().toString(36).slice(2)), status: String(r.Status || "").trim(), startDate: s, endDate: e });
+      });
+
+      const overtimeDays = [], dayMap = {};
+      if (wb.Sheets["Hora_Extra_Dias"]) XLSX.utils.sheet_to_json(wb.Sheets["Hora_Extra_Dias"], { defval: "" }).forEach((r) => {
+        const date = String(r.Data || "").trim(), title = String(r.Titulo || "").trim();
+        if (date && title) {
+          const obj = { date, title, grantsOff: String(r.Direito_Folga || "").toUpperCase() === "SIM", obs: String(r.Observacao || "").trim(), finalized: String(r.Finalizado || "").toUpperCase() === "SIM", participants: {} };
+          overtimeDays.push(obj); dayMap[date] = obj;
+        }
+      });
+      if (wb.Sheets["Hora_Extra_Participantes"]) XLSX.utils.sheet_to_json(wb.Sheets["Hora_Extra_Participantes"], { defval: "" }).forEach((r) => {
+        const date = String(r.Data || "").trim(), name = String(r.Nome || "").trim();
+        if (date && name && dayMap[date] && employees[name]) {
+          dayMap[date].participants[name] = {
+            going: String(r.Vai || "").toUpperCase() === "SIM",
+            folgaDada: String(r.Folga_Dada || "").toUpperCase() === "SIM",
+            folgaDate: String(r.Data_Folga || "").trim(),
+            folgaVendida: String(r.Folga_Vendida || "").toUpperCase() === "SIM",
+            vendaObs: String(r.Obs_Venda || "").trim()
+          };
+        }
+      });
+
+      const dinnerSchedule = {};
+      if (wb.Sheets["Janta_Horarios"]) XLSX.utils.sheet_to_json(wb.Sheets["Janta_Horarios"], { defval: "" }).forEach((r) => {
+        const dt = String(r.Data || "").trim(), name = String(r.Nome || "").trim(), hr = String(r.Horario_Janta || "").trim();
+        if (dt && name && hr && employees[name]) {
+          if (!dinnerSchedule[dt]) dinnerSchedule[dt] = {};
+          dinnerSchedule[dt][name] = hr;
+        }
+      });
+
+      return { employees, overtimeDays, dinnerSchedule };
+    }
+
+    function downloadExcelFile() {
+      XLSX.writeFile(buildWorkbookFromState(appState), "dados_chamada_t3.xlsx");
+    }
+
+    function handleExcelFileImport(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      requireAuth(() => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const wb = XLSX.read(new Uint8Array(e.target.result), { type: "array" });
+            const parsed = parseWorkbookToState(wb);
+            if (!parsed) { alert("Arquivo Excel inválido ou sem a aba 'Equipe'."); return; }
+            appState = normalizeState(parsed);
+            saveState(appState);
+            document.getElementById("dataSyncStatusText").textContent = "Excel Carregado";
+            renderAll();
+            alert("Planilha Excel carregada com sucesso!");
+          } catch (err) {
+            alert("Erro ao ler o arquivo Excel: " + err.message);
+          } finally {
+            event.target.value = "";
+          }
+        };
+        reader.readAsArrayBuffer(file);
+      });
+    }
+
+    /* AUTH */
+    function requireAuth(callback) {
+      if (isUnlocked) { callback(); return; }
+      pendingAuthCallback = callback;
+      document.getElementById("passwordInput").value = ""; document.getElementById("passwordErrorMsg").style.display = "none";
+      document.getElementById("passwordModal").classList.add("open");
+      setTimeout(() => document.getElementById("passwordInput").focus(), 50);
+    }
+    function confirmPasswordModal() {
+      if (document.getElementById("passwordInput").value === SYSTEM_PASS) {
+        isUnlocked = true; updateLockPill(); closeModal("passwordModal");
+        if (typeof pendingAuthCallback === "function") { const fn = pendingAuthCallback; pendingAuthCallback = null; fn(); }
+      } else { document.getElementById("passwordErrorMsg").style.display = "block"; }
+    }
+    function toggleSessionLock() { if (isUnlocked) { isUnlocked = false; updateLockPill(); } else { requireAuth(() => {}); } }
+    function updateLockPill() {
+      const btn = document.getElementById("lockStatusBtn");
+      btn.classList.toggle("unlocked", isUnlocked);
+      btn.textContent = isUnlocked ? "🔓 Edição Liberada (Bloquear)" : "🔒 Edição Bloqueada (Senha)";
+    }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+    /* DATES & FILTERS */
+    function formatDateBR(iso) { if (!iso || iso.length < 10) return iso || ""; const [y, m, d] = iso.split("-"); return `${d}/${m}/${y}`; }
+    function enumerateDates(startIso, endIso) {
+      if (!startIso || !endIso || startIso > endIso) return [];
+      const list = [], cur = new Date(startIso + "T12:00:00"), end = new Date(endIso + "T12:00:00");
+      let guard = 0;
+      while (cur <= end && guard < 120) {
+        list.push(`${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, "0")}-${String(cur.getDate()).padStart(2, "0")}`);
+        cur.setDate(cur.getDate() + 1); guard++;
+      }
+      return list;
+    }
+    function getFilterRange() {
+      let start = document.getElementById("filterStartDate").value || TODAY_ISO, end = document.getElementById("filterEndDate").value || start;
+      if (start > end) { end = start; document.getElementById("filterEndDate").value = end; }
+      return { start, end };
+    }
+    function setQuickFilter(mode) {
+      if (mode === "today") { document.getElementById("filterStartDate").value = TODAY_ISO; document.getElementById("filterEndDate").value = TODAY_ISO; }
+      else if (mode === "dec2026") { document.getElementById("filterStartDate").value = "2026-12-01"; document.getElementById("filterEndDate").value = "2026-12-31"; }
+      renderAll();
+    }
+    function onDateFilterChange() { renderAll(); }
+    function isHiddenSubsequentAfastFerias(empName, dateIso) {
+      const emp = appState.employees[empName];
+      if (!emp) return false;
+      const ongoingRange = (emp.ranges || []).find(
+        (r) => (r.status === "afastamento" || r.status === "ferias") && dateIso > r.startDate && dateIso <= r.endDate
+      );
+      if (ongoingRange) return true;
+      const direct = emp.records[dateIso];
+      if (!direct || !direct.status) {
+        const prevDates = Object.keys(emp.records || {}).filter((dt) => dt < dateIso).sort();
+        if (prevDates.length) {
+          const lastDt = prevDates[prevDates.length - 1];
+          const lastRec = emp.records[lastDt];
+          const hasEndRange = (emp.ranges || []).some((r) => (r.status === "afastamento" || r.status === "ferias") && lastDt >= r.startDate && lastDt <= r.endDate);
+          if (!hasEndRange && lastRec && (lastRec.status === "afastamento" || lastRec.status === "ferias")) {
+            return true;
+          }
+        }
+      }
+      return false;
+    }
+
+    function getEffectiveDayData(empName, dateIso) {
+      const emp = appState.employees[empName], direct = emp.records[dateIso] || { status: "", obs: "" };
+      const activeRange = (emp.ranges || []).find((r) => dateIso >= r.startDate && dateIso <= r.endDate);
+      if (activeRange) {
+        if ((activeRange.status === "afastamento" || activeRange.status === "ferias") && dateIso > activeRange.startDate) {
+          return { status: "", obs: direct.obs || "", fromRange: null, hiddenSubsequent: true, hiddenStatus: activeRange.status, startDate: activeRange.startDate };
+        }
+        return { status: activeRange.status, obs: direct.obs || "", fromRange: activeRange };
+      }
+      return { status: direct.status || "", obs: direct.obs || "", fromRange: null };
+    }
+    function getFilteredEmployeeNames() {
+      const nameQuery = (document.getElementById("filterNameInput").value || "").trim().toLowerCase();
+      const setorFilter = document.getElementById("filterSetorSelect").value;
+      const allNames = Object.keys(appState.employees).sort((a, b) => a.localeCompare(b, "pt-BR"));
+      const filtered = allNames.filter((name) => {
+        const emp = appState.employees[name];
+        return (!nameQuery || name.toLowerCase().includes(nameQuery)) && (!setorFilter || (emp.setor || "").trim() === setorFilter);
+      });
+      document.getElementById("filteredCountLabel").textContent = `Exibindo ${filtered.length} de ${allNames.length} colaboradores`;
+      return filtered;
+    }
+    function clearPeopleFilters() { document.getElementById("filterNameInput").value = ""; document.getElementById("filterSetorSelect").value = ""; renderAll(); }
+    function switchTab(tabId) {
+      currentTab = tabId;
+      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabId));
+      document.querySelectorAll(".tab-section").forEach((s) => s.classList.toggle("active", s.id === "tab-" + tabId));
+      if (tabId !== "print") { document.getElementById("appShell").classList.remove("print-fullscreen"); document.getElementById("btnToggleFullscreenPrint").textContent = "🖥️ Modo Tela Cheia para Print"; }
+      renderAll();
+    }
+    function togglePrintFullscreen() {
+      const isFull = document.getElementById("appShell").classList.toggle("print-fullscreen");
+      document.getElementById("btnToggleFullscreenPrint").textContent = isFull ? "↩️ Voltar Menu Lateral" : "🖥️ Modo Tela Cheia para Print";
+    }
+    function renderAll() {
+      const names = getFilteredEmployeeNames(), { start, end } = getFilterRange(), dates = enumerateDates(start, end);
+      renderOverview(names, dates);
+      renderChamadaTable(names, dates);
+      renderOvertimeTab(names);
+      renderJantaTab(names, dates);
+      renderTreinamentoTab(names);
+      renderCadastroTable(names);
+      renderObservationsTab(names, dates);
+      renderPrintTab(names, dates, start, end);
+      updatePendingFolgaBadge();
+    }
+
+    /* 1. VISÃO GERAL */
+    function renderOverview(names, dates) {
+      let cP = 0, cF = 0, cA = 0, cFo = 0, cFe = 0, cAf = 0;
+      const fMes = {}, fSet = {};
+      const ausenciasPorPessoa = {};
+
+      names.forEach((name) => {
+        const setorLabel = (appState.employees[name].setor || "").trim() || "Sem Setor";
+        dates.forEach((dt) => {
+          const eff = getEffectiveDayData(name, dt);
+          if (!eff.status) return;
+
+          if (eff.status === "presente") {
+            cP++;
+            return;
+          }
+
+          if (!ausenciasPorPessoa[name]) {
+            ausenciasPorPessoa[name] = { total: 0, falta: 0, folga: 0, ferias: 0, atestado: 0, afastamento: 0 };
+          }
+          ausenciasPorPessoa[name].total++;
+          ausenciasPorPessoa[name][eff.status] = (ausenciasPorPessoa[name][eff.status] || 0) + 1;
+
+          if (eff.status === "falta") {
+            cF++;
+            const ym = dt.slice(0, 7);
+            fMes[ym] = (fMes[ym] || 0) + 1;
+            fSet[setorLabel] = (fSet[setorLabel] || 0) + 1;
+          } else if (eff.status === "atestado") cA++;
+          else if (eff.status === "folga") cFo++;
+          else if (eff.status === "ferias") cFe++;
+          else if (eff.status === "afastamento") cAf++;
+        });
+      });
+
+      const tot = cP + cF + cA + cFo + cFe + cAf;
+      const pct = (v) => (tot > 0 ? ((v / tot) * 100).toFixed(1).replace(".", ",") + "%" : "0,0%");
+      document.getElementById("kpiPresente").textContent = cP; document.getElementById("kpiPresenteSub").textContent = `${pct(cP)} dos registros no período`;
+      document.getElementById("kpiFalta").textContent = cF; document.getElementById("kpiFaltaSub").textContent = `${pct(cF)} de absenteísmo por falta`;
+      document.getElementById("kpiAtestado").textContent = cA; document.getElementById("kpiAtestadoSub").textContent = `${pct(cA)} dos registros no período`;
+      document.getElementById("kpiFolga").textContent = cFo; document.getElementById("kpiFolgaSub").textContent = `${pct(cFo)} dos registros no período`;
+      document.getElementById("kpiFeriasAfast").textContent = cFe + cAf; document.getElementById("kpiFeriasAfastSub").textContent = `${cFe} férias • ${cAf} afastamentos`;
+
+      renderCharts(fMes, fSet);
+      renderAusenciasOverview(ausenciasPorPessoa);
+      renderCollapsibleHeFolgas("overviewHeFolgaContainer", names, expandedOverviewHe, "overview");
+    }
+
+    function renderCharts(faltasPorMes, faltasPorSetor) {
+      const mNames = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+      const sMonths = Object.keys(faltasPorMes).sort();
+      const mLabels = sMonths.length ? sMonths.map((ym) => `${mNames[parseInt(ym.split("-")[1], 10) - 1]}/${ym.split("-")[0]}`) : ["Sem faltas no período"];
+      const mVals = sMonths.length ? sMonths.map((ym) => faltasPorMes[ym]) : [0];
+      const totM = mVals.reduce((a, b) => a + b, 0); let acc = 0;
+      const accPct = mVals.map((v) => { if (!totM) return 0; acc += v; return Number(((acc / totM) * 100).toFixed(1)); });
+      if (chartMesInstance) chartMesInstance.destroy();
+      chartMesInstance = new Chart(document.getElementById("chartFaltasMes").getContext("2d"), {
+        data: { labels: mLabels, datasets: [
+          { type: "line", label: "% Acumulada", data: accPct, borderColor: "#e11d48", backgroundColor: "#e11d48", borderWidth: 2.5, pointRadius: 4, yAxisID: "y1", tension: 0.25 },
+          { type: "bar", label: "Faltas", data: mVals, backgroundColor: "#041e38", borderRadius: 6, maxBarThickness: 46, yAxisID: "y" }
+        ] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "top" } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: "#f1f5f9" } }, y1: { beginAtZero: true, max: 105, position: "right", grid: { drawOnChartArea: false }, ticks: { callback: (v) => v + "%" } }, x: { grid: { display: false } } } }
+      });
+      const sSet = Object.entries(faltasPorSetor).sort((a, b) => b[1] - a[1]);
+      if (chartSetorInstance) chartSetorInstance.destroy();
+      chartSetorInstance = new Chart(document.getElementById("chartFaltasSetor").getContext("2d"), {
+        type: "bar",
+        data: { labels: sSet.length ? sSet.map((s) => s[0]) : ["Sem faltas no período"], datasets: [{ label: "Faltas por Setor", data: sSet.length ? sSet.map((s) => s[1]) : [0], backgroundColor: "#041e38", borderRadius: 6, maxBarThickness: 28 }] },
+        options: { indexAxis: "y", responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: "#f1f5f9" } }, y: { grid: { display: false } } } }
+      });
+    }
+
+    function renderAusenciasOverview(ausenciasPorPessoa) {
+      const container = document.getElementById("topAusenciasContainer");
+      const entries = Object.entries(ausenciasPorPessoa).sort((a, b) => {
+        if (b[1].falta !== a[1].falta) return b[1].falta - a[1].falta;
+        if (b[1].total !== a[1].total) return b[1].total - a[1].total;
+        return a[0].localeCompare(b[0], "pt-BR");
+      });
+
+      if (!entries.length) {
+        container.innerHTML = `<div class="empty-state">Nenhuma falta, folga, férias, atestado ou afastamento registrado no período filtrado.</div>`;
+        return;
+      }
+
+      const maxVal = Math.max(...entries.map(([, d]) => d.total), 1);
+
+      container.innerHTML = entries
+        .map(([name, d], idx) => {
+          const setor = appState.employees[name].setor || "Não informado";
+          const chips = [];
+          if (d.falta > 0) chips.push(`<span class="badge badge-falta">${d.falta} ${d.falta === 1 ? "Falta" : "Faltas"}</span>`);
+          if (d.folga > 0) chips.push(`<span class="badge badge-folga">${d.folga} ${d.folga === 1 ? "Folga" : "Folgas"}</span>`);
+          if (d.ferias > 0) chips.push(`<span class="badge badge-ferias">${d.ferias} Férias</span>`);
+          if (d.atestado > 0) chips.push(`<span class="badge badge-atestado">${d.atestado} ${d.atestado === 1 ? "Atestado" : "Atestados"}</span>`);
+          if (d.afastamento > 0) chips.push(`<span class="badge badge-afastamento">${d.afastamento} ${d.afastamento === 1 ? "Afastamento" : "Afastamentos"}</span>`);
+
+          const barColor = d.falta > 0 ? "#e11d48" : d.atestado > 0 ? "#f59e0b" : d.ferias > 0 ? "#7c3aed" : "#2563eb";
+          const pctWidth = Math.max(12, Math.round((d.total / maxVal) * 100));
+
+          return `
+            <div class="ranking-item">
+              <div class="ranking-top">
+                <span>${idx + 1}. ${escapeHtml(name)}</span>
+                <span style="font-size:12px; color:#334155;">${d.total} ${d.total === 1 ? "registro" : "registros"}</span>
+              </div>
+              <div class="ranking-meta">Setor: ${escapeHtml(setor)}</div>
+              <div class="status-chips-row">${chips.join("")}</div>
+              <div class="progress-track" style="margin-top:8px;">
+                <div class="progress-fill" style="width:${pctWidth}%; background:${barColor};"></div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    /* 2. CHAMADA */
+    function clearChamadaStatusFilter() {
+      const sel = document.getElementById("filterChamadaStatusSelect");
+      if (sel) sel.value = "";
+      renderAll();
+    }
+
+    function matchesChamadaStatusFilter(statusVal, statusFilter) {
+      if (!statusFilter) return true;
+      if (statusFilter === "sem_registro") return !statusVal;
+      return statusVal === statusFilter;
+    }
+
+    function renderChamadaTable(names, dates) {
+      const statusFilter = (document.getElementById("filterChamadaStatusSelect") && document.getElementById("filterChamadaStatusSelect").value) || "";
+      const statusLabelMap = {
+        presente: "Presente",
+        falta: "Falta",
+        atestado: "Atestado",
+        folga: "Folga",
+        ferias: "Férias",
+        afastamento: "Afastamento",
+        sem_registro: "Sem Registro"
+      };
+
+      const filteredRows = names.filter((name) => {
+        const allHidden = dates.length > 0 && dates.every((dt) => isHiddenSubsequentAfastFerias(name, dt));
+        if (allHidden) return false;
+        if (!statusFilter) return true;
+        return dates.some((dt) => !isHiddenSubsequentAfastFerias(name, dt) && matchesChamadaStatusFilter(getEffectiveDayData(name, dt).status, statusFilter));
+      });
+
+      document.getElementById("chamadaSubtitle").textContent =
+        `Exibindo ${filteredRows.length} de ${names.length} colaboradores • ${dates.length} ${dates.length === 1 ? "dia filtrado" : "dias filtrados"}${statusFilter ? ` • Filtro de status: ${statusLabelMap[statusFilter] || statusFilter}` : ""} • Clique em 📅 em Férias/Afastamento/Atestado para definir até quando vai ficar`;
+
+      document.getElementById("chamadaThead").innerHTML = `<tr><th class="sticky-col-name">Colaborador (${filteredRows.length})</th>${dates.map((dt) => `<th style="min-width:190px;">${formatDateBR(dt)}</th>`).join("")}</tr>`;
+
+      if (!filteredRows.length) {
+        document.getElementById("chamadaTbody").innerHTML = `<tr><td colspan="${dates.length + 1}" style="text-align:center; padding:24px; color:#64748b;">Nenhum colaborador com status "${escapeHtml(statusLabelMap[statusFilter] || statusFilter)}" nas datas selecionadas.</td></tr>`;
+        return;
+      }
+
+      document.getElementById("chamadaTbody").innerHTML = filteredRows.map((name) => {
+        const dayCells = dates.map((dt) => {
+          const eff = getEffectiveDayData(name, dt);
+          const isExt = EXTENDED_STATUSES.includes(eff.status);
+          const isLock = Boolean(eff.fromRange);
+          const hasStar = Boolean((eff.obs || "").trim());
+          const dimmed = statusFilter && !matchesChamadaStatusFilter(eff.status, statusFilter);
+          return `<td style="${dimmed ? "opacity:0.35;" : ""}"><div class="chamada-cell"><select class="status-select ${eff.status ? "st-" + eff.status : ""} ${isLock ? "locked-range" : ""}" onchange="handleStatusChange(this, '${escapeAttr(name)}', '${dt}')">${STATUS_OPTIONS.map((o) => `<option value="${o.value}" ${eff.status === o.value ? "selected" : ""}>${o.label}</option>`).join("")}</select>${isExt ? `<button type="button" class="icon-btn ${isLock ? "cal-active" : ""}" onclick="openRangeModal('${escapeAttr(name)}', '${dt}', '${eff.status}')">📅</button>` : ""}<button type="button" class="icon-btn ${hasStar ? "star-active" : ""}" onclick="openObsModal('${escapeAttr(name)}', '${dt}')">★</button></div>${isLock ? `<span class="until-tag">🔒 Até ${formatDateBR(eff.fromRange.endDate)}</span>` : ""}</td>`;
+        }).join("");
+        return `<tr><td class="sticky-col-name">${escapeHtml(name)}</td>${dayCells}</tr>`;
+      }).join("");
+    }
+
+    /* ANÁLISE DE DESFALQUE NO SETOR AO DAR FOLGA */
+    function analyzeSectorStaffingOnDate(targetName, dateIso) {
+      const targetEmp = appState.employees[targetName];
+      const setor = (targetEmp && targetEmp.setor ? targetEmp.setor : "").trim();
+      const allNames = Object.keys(appState.employees).sort((a, b) => a.localeCompare(b, "pt-BR"));
+      const sectorMembers = allNames.filter((n) => ((appState.employees[n].setor || "").trim()) === setor);
+
+      const absentStatuses = new Set(["folga", "falta", "atestado", "ferias", "afastamento"]);
+      const statusLabelMap = {
+        folga: "Folga",
+        falta: "Falta",
+        atestado: "Atestado",
+        ferias: "Férias",
+        afastamento: "Afastamento"
+      };
+
+      const othersAbsent = [];
+      const othersAvailable = [];
+
+      sectorMembers.forEach((n) => {
+        if (n === targetName) return;
+        const eff = getEffectiveDayData(n, dateIso);
+        if (eff.status && absentStatuses.has(eff.status)) {
+          othersAbsent.push({
+            name: n,
+            status: eff.status,
+            statusLabel: statusLabelMap[eff.status] || eff.status,
+            until: eff.fromRange ? eff.fromRange.endDate : ""
+          });
+        } else {
+          othersAvailable.push({ name: n, status: eff.status || "sem_registro" });
+        }
+      });
+
+      const totalSetor = sectorMembers.length;
+      const alreadyOutCount = othersAbsent.length;
+      const outWithNewFolga = alreadyOutCount + 1;
+      const remainingAfterFolga = Math.max(0, totalSetor - outWithNewFolga);
+
+      const alerts = [];
+      if (!setor) {
+        alerts.push("Colaborador está sem setor definido no Cadastro.");
+      } else {
+        if (alreadyOutCount > 0) {
+          alerts.push(`Já existe(m) ${alreadyOutCount} pessoa(s) ausente(s) no setor ${setor} neste dia.`);
+        }
+        if (remainingAfterFolga === 0) {
+          alerts.push(`⚠️ SETOR ZERADO: Ninguém ficará trabalhando no setor ${setor}!`);
+        } else if (remainingAfterFolga === 1 && totalSetor > 1) {
+          alerts.push(`⚠️ Apenas 1 pessoa ficará trabalhando no setor ${setor}.`);
+        } else if (totalSetor > 0 && outWithNewFolga / totalSetor >= 0.4) {
+          alerts.push(`⚠️ ${outWithNewFolga} de ${totalSetor} colaboradores (${Math.round((outWithNewFolga / totalSetor) * 100)}%) ficarão fora do setor ${setor}.`);
+        }
+      }
+
+      return {
+        setor: setor || "Sem Setor",
+        hasSetor: Boolean(setor),
+        totalSetor,
+        alreadyOutCount,
+        outWithNewFolga,
+        remainingAfterFolga,
+        othersAbsent,
+        othersAvailable,
+        hasAlert: alerts.length > 0,
+        alerts
+      };
+    }
+
+    function buildSectorImpactHtml(targetName, dateIso) {
+      const info = analyzeSectorStaffingOnDate(targetName, dateIso);
+      const boxClass = info.hasAlert ? "warn" : "ok";
+      const headerText = info.hasAlert
+        ? `🚨 ALERTA DE DESFALQUE — Setor: ${escapeHtml(info.setor)} (${formatDateBR(dateIso)})`
+        : `✅ Quadro OK no Setor: ${escapeHtml(info.setor)} (${formatDateBR(dateIso)})`;
+
+      const absentListHtml = info.othersAbsent.length
+        ? `<div style="margin-top:6px;"><strong>Já estão fora neste dia (${info.alreadyOutCount}):</strong><ul style="margin:4px 0 0 18px;">${info.othersAbsent.map((o) => `<li>${escapeHtml(o.name)} — <strong>${escapeHtml(o.statusLabel)}</strong>${o.until ? ` (até ${formatDateBR(o.until)})` : ""}</li>`).join("")}</ul></div>`
+        : `<div style="margin-top:6px;">Nenhum outro colaborador do setor ${escapeHtml(info.setor)} está de folga, falta, atestado, férias ou afastamento nesta data.</div>`;
+
+      const alertsHtml = info.alerts.length
+        ? `<div style="margin-top:6px; font-weight:700;">${info.alerts.map((a) => `<div>• ${escapeHtml(a)}</div>`).join("")}</div>`
+        : "";
+
+      return `
+        <div class="sector-impact-box ${boxClass}">
+          <div style="font-weight:800; font-size:12.5px;">${headerText}</div>
+          <div class="sector-impact-grid">
+            <div class="sector-impact-stat"><strong>${info.totalSetor}</strong><span>Total no Setor</span></div>
+            <div class="sector-impact-stat"><strong>${info.outWithNewFolga}</strong><span>Fora c/ esta Folga</span></div>
+            <div class="sector-impact-stat"><strong>${info.remainingAfterFolga}</strong><span>Restam Trabalhando</span></div>
+          </div>
+          ${alertsHtml}
+          ${absentListHtml}
+        </div>
+      `;
+    }
+
+    function handleStatusChange(selectEl, name, dateIso) {
+      const newStatus = selectEl.value, eff = getEffectiveDayData(name, dateIso); selectEl.value = eff.status;
+      if (eff.fromRange) { requireAuth(() => openRangeModal(name, dateIso, eff.fromRange.status)); return; }
+      requireAuth(() => {
+        if (newStatus === "folga") {
+          const info = analyzeSectorStaffingOnDate(name, dateIso);
+          if (info.hasAlert) {
+            const absentNames = info.othersAbsent.map((o) => `• ${o.name} (${o.statusLabel})`).join("\n");
+            const msg = `🚨 ALERTA DE DESFALQUE NO SETOR "${info.setor.toUpperCase()}" (${formatDateBR(dateIso)})\n\n` +
+              `${info.alerts.join("\n")}\n\n` +
+              `Resumo do setor com a folga de ${name}:\n` +
+              `- Total no setor: ${info.totalSetor}\n` +
+              `- Ficarão fora: ${info.outWithNewFolga}\n` +
+              `- Restam trabalhando: ${info.remainingAfterFolga}\n` +
+              (absentNames ? `\nQuem já está fora neste dia:\n${absentNames}\n` : "") +
+              `\nDeseja confirmar mesmo assim a FOLGA para ${name}?`;
+            if (!confirm(msg)) return;
+          }
+        }
+        const emp = appState.employees[name], prevObs = (emp.records[dateIso] && emp.records[dateIso].obs) || "";
+        if (!newStatus && !prevObs) delete emp.records[dateIso]; else emp.records[dateIso] = { status: newStatus, obs: prevObs };
+        saveState(); renderAll();
+      });
+    }
+
+    function openRangeModal(name, dateIso, status) {
+      requireAuth(() => {
+        const existing = (appState.employees[name].ranges || []).find((r) => dateIso >= r.startDate && dateIso <= r.endDate);
+        activeRangeContext = { name, dateIso, status, existingId: existing ? existing.id : null };
+        const labelMap = { ferias: "Férias", afastamento: "Afastamento", atestado: "Atestado" };
+        document.getElementById("rangeModalDesc").textContent = `${name} — ${labelMap[status] || status} a partir de ${formatDateBR(existing ? existing.startDate : dateIso)}`;
+        document.getElementById("rangeEndDateInput").value = existing ? existing.endDate : dateIso;
+        document.getElementById("rangeEndDateInput").min = existing ? existing.startDate : dateIso;
+        document.getElementById("btnRemoveRange").style.display = existing ? "inline-flex" : "none";
+        document.getElementById("rangeModal").classList.add("open");
+      });
+    }
+
+    function saveRangeModal() {
+      if (!activeRangeContext) return;
+      const { name, dateIso, status, existingId } = activeRangeContext, endDate = document.getElementById("rangeEndDateInput").value;
+      if (!endDate) { alert("Selecione a data final."); return; }
+      const emp = appState.employees[name];
+      if (existingId) { const idx = emp.ranges.findIndex((r) => r.id === existingId); if (idx >= 0) { if (endDate < emp.ranges[idx].startDate) { alert("Data final inválida."); return; } emp.ranges[idx].endDate = endDate; } }
+      else { if (endDate < dateIso) { alert("Data final inválida."); return; } emp.ranges.push({ id: "rng_" + Date.now(), status, startDate: dateIso, endDate }); }
+      saveState(); closeModal("rangeModal"); renderAll();
+    }
+
+    function removeRangeLock() {
+      if (!activeRangeContext || !activeRangeContext.existingId) return;
+      appState.employees[activeRangeContext.name].ranges = appState.employees[activeRangeContext.name].ranges.filter((r) => r.id !== activeRangeContext.existingId);
+      saveState(); closeModal("rangeModal"); renderAll();
+    }
+
+    function openObsModal(name, dateIso) {
+      requireAuth(() => {
+        activeObsContext = { name, dateIso };
+        document.getElementById("obsModalDesc").textContent = `${name} • Data: ${formatDateBR(dateIso)}`;
+        document.getElementById("obsModalTextarea").value = getEffectiveDayData(name, dateIso).obs || "";
+        document.getElementById("obsModal").classList.add("open");
+        setTimeout(() => document.getElementById("obsModalTextarea").focus(), 50);
+      });
+    }
+
+    function saveObsModal() {
+      if (!activeObsContext) return;
+      const { name, dateIso } = activeObsContext, text = document.getElementById("obsModalTextarea").value.trim(), emp = appState.employees[name], curStatus = (emp.records[dateIso] && emp.records[dateIso].status) || "";
+      if (!text && !curStatus) delete emp.records[dateIso]; else emp.records[dateIso] = { status: curStatus, obs: text };
+      saveState(); closeModal("obsModal"); renderAll();
+    }
+
+    /* 3. HORA EXTRA */
+    function getAbsenceAlertForOvertime(name, dateIso) {
+      const eff = getEffectiveDayData(name, dateIso);
+      if (eff.status === "ferias" || eff.status === "atestado" || eff.status === "afastamento") {
+        const labelMap = { ferias: "De Férias", atestado: "De Atestado", afastamento: "Afastado" };
+        return { status: eff.status, text: `⚠️ ${labelMap[eff.status]}${eff.fromRange ? ` até ${formatDateBR(eff.fromRange.endDate)}` : ""}${(eff.obs || "").trim() ? ` • ★ ${eff.obs.trim()}` : ""}` };
+      }
+      return null;
+    }
+
+    function renderOvertimeTab(names) {
+      const finContainer = document.getElementById("finalizedHeContainer"), wrapper = document.getElementById("overtimeTableWrapper");
+      const sortedDays = [...appState.overtimeDays].sort((a, b) => a.date.localeCompare(b.date));
+      const finalizedDays = sortedDays.filter((d) => d.finalized), activeDays = sortedDays.filter((d) => !d.finalized);
+      finContainer.innerHTML = finalizedDays.length ? `<div class="finalized-strip"><strong style="font-size:12.5px; color:#334155;">📁 Dias de Hora Extra Finalizados (${finalizedDays.length})</strong><div class="finalized-cards">${finalizedDays.map((day) => { const g = Object.entries(day.participants || {}).filter(([, p]) => p.going).length; return `<div class="finalized-mini-card"><div><div style="display:flex; justify-content:space-between; gap:6px;"><span style="font-weight:800; color:#15803d; font-size:12px;">✅ ${formatDateBR(day.date)}</span><span class="badge ${day.grantsOff ? "badge-folga" : "badge-afastamento"}">${day.grantsOff ? "Com direito a folga" : "Sem folga"}</span></div><div style="font-weight:700; font-size:13px; margin-top:3px;">${escapeHtml(day.title)}</div><div style="font-size:11.5px; color:#64748b; margin-top:2px;">${g} ${g === 1 ? "colaborador participou" : "colaboradores participaram"}</div></div><div style="display:flex; gap:6px; justify-content:flex-end;"><button class="btn btn-primary" onclick="openViewFinalizedHeModal('${day.date}')">📂 Abrir Dados</button><button class="btn" onclick="toggleFinalizeHeDay('${day.date}')">↩️ Reabrir</button></div></div>`; }).join("")}</div></div>` : "";
+      if (!activeDays.length) { wrapper.innerHTML = `<div class="empty-state">${finalizedDays.length ? "Todos os dias cadastrados já foram finalizados e minimizados acima." : "Nenhum dia de hora extra cadastrado ainda."}</div>`; return; }
+
+      const headerCols = activeDays.map((day) => `<th class="he-col-header"><div style="display:flex; justify-content:space-between; align-items:center; gap:4px; flex-wrap:wrap;"><span style="color:#2563eb; font-weight:800;">${formatDateBR(day.date)}</span><div style="display:inline-flex; gap:4px;"><button class="btn btn-green" style="padding:2px 7px; font-size:11px;" onclick="toggleFinalizeHeDay('${day.date}')">✓ Finalizar</button><button class="btn" style="padding:2px 6px; font-size:11px;" onclick="openOvertimeDayModal('${day.date}')">✏️</button></div></div><div class="he-col-title">${escapeHtml(day.title)}</div><div style="margin-top:4px; display:flex; flex-wrap:wrap; gap:4px;"><span class="badge ${day.grantsOff ? "badge-folga" : "badge-afastamento"}">${day.grantsOff ? "✓ Com direito a folga" : "Sem direito a folga"}</span><span class="badge ${day.date < TODAY_ISO ? "badge-presente" : "badge-atestado"}">${day.date < TODAY_ISO ? "Já passou" : "Agendado"}</span></div>${day.obs ? `<div class="he-col-obs">Obs: ${escapeHtml(day.obs)}</div>` : ""}</th>`).join("");
+
+      const bodyRows = names.map((name) => `<tr><td class="sticky-col-name">${escapeHtml(name)}</td>${activeDays.map((day) => {
+        const p = (day.participants && day.participants[name]) || { going: false, folgaDada: false, folgaDate: "", folgaVendida: false };
+        const alertInfo = getAbsenceAlertForOvertime(name, day.date);
+        let note = "";
+        if (p.going && day.grantsOff) {
+          if (p.folgaVendida) {
+            note = `<div style="font-size:10.5px; color:#b45309; font-weight:700; margin-top:3px;">💰 Folga vendida</div>`;
+          } else if (!(day.date < TODAY_ISO)) {
+            note = `<div style="font-size:10.5px; color:#b45309; margin-top:3px;">⏳ Aguardando passar o dia</div>`;
+          } else if (p.folgaDada) {
+            note = `<div style="font-size:10.5px; color:#15803d; font-weight:700; margin-top:3px;">✅ Folga dada (${formatDateBR(p.folgaDate)})</div>`;
+          } else {
+            note = `<div style="font-size:10.5px; color:#1d4ed8; font-weight:700; margin-top:3px;">🎁 Direito a folga liberado</div>`;
+          }
+        }
+        return `<td><div><label class="he-check-wrap ${p.going ? "checked" : ""}" onclick="event.preventDefault(); toggleOvertimeParticipant('${day.date}', '${escapeAttr(name)}')"><input type="checkbox" ${p.going ? "checked" : ""} style="pointer-events:none;" /><span>${p.going ? "Vai na H.E." : "Não vai"}</span></label></div>${alertInfo ? `<div class="he-alert-tag he-alert-${alertInfo.status}">${escapeHtml(alertInfo.text)}</div>` : ""}${note}</td>`;
+      }).join("")}</tr>`).join("");
+
+      wrapper.innerHTML = `<div class="table-scroll"><table><thead><tr><th class="sticky-col-name">Colaborador (${names.length})</th>${headerCols}</tr></thead><tbody>${bodyRows}</tbody></table></div>`;
+    }
+
+    function toggleFinalizeHeDay(dateIso) { requireAuth(() => { const d = appState.overtimeDays.find((x) => x.date === dateIso); if (d) { d.finalized = !d.finalized; saveState(); renderAll(); } }); }
+    function openViewFinalizedHeModal(dateIso) {
+      const day = appState.overtimeDays.find((d) => d.date === dateIso); if (!day) return; viewingHeDate = dateIso;
+      document.getElementById("heViewModalTitle").textContent = `📂 ${day.title} (${formatDateBR(day.date)})`;
+      document.getElementById("heViewModalDesc").textContent = `${day.grantsOff ? "Com direito a folga após realização" : "Sem direito a folga"}${day.obs ? " • Obs: " + day.obs : ""}`;
+      const part = Object.keys(appState.employees).sort((a, b) => a.localeCompare(b, "pt-BR")).filter((n) => day.participants && day.participants[n] && day.participants[n].going);
+      document.getElementById("heViewModalBody").innerHTML = !part.length ? `<div class="empty-state">Nenhum colaborador flegado neste dia.</div>` : `<div class="table-scroll"><table><thead><tr><th>Colaborador (${part.length})</th><th>Setor</th><th>Status na Chamada</th><th>Folga H.E.</th></tr></thead><tbody>${part.map((name) => {
+        const p = day.participants[name], al = getAbsenceAlertForOvertime(name, day.date);
+        let fc = `<span style="color:#64748b;">Não gera folga</span>`;
+        if (day.grantsOff) {
+          if (p.folgaVendida) fc = `<span class="badge badge-atestado">💰 Folga Vendida</span>`;
+          else if (!(day.date < TODAY_ISO)) fc = `<span class="badge badge-atestado">Aguardando data passar</span>`;
+          else if (p.folgaDada) fc = `<span class="badge badge-presente">✅ Dada em ${formatDateBR(p.folgaDate)}</span>`;
+          else fc = `<span class="badge badge-folga">🎁 Folga Pendente</span>`;
+        }
+        return `<tr><td><strong>${escapeHtml(name)}</strong></td><td>${escapeHtml(appState.employees[name].setor || "—")}</td><td>${al ? `<span class="he-alert-tag he-alert-${al.status}">${escapeHtml(al.text)}</span>` : "Normal"}</td><td>${fc}</td></tr>`;
+      }).join("")}</tbody></table></div>`;
+      document.getElementById("heViewModal").classList.add("open");
+    }
+    function reopenHeDayFromModal() { if (!viewingHeDate) return; const td = viewingHeDate; closeModal("heViewModal"); toggleFinalizeHeDay(td); }
+    function openOvertimeDayModal(existingDate = null) {
+      requireAuth(() => {
+        editingHeOldDate = existingDate; const delBtn = document.getElementById("btnDeleteHeDay");
+        if (existingDate) { const d = appState.overtimeDays.find((x) => x.date === existingDate); document.getElementById("heDayModalTitle").textContent = "✏️ Editar Dia de Hora Extra"; document.getElementById("heDateInput").value = d.date; document.getElementById("heTitleInput").value = d.title; document.getElementById("heGrantsOffSelect").value = d.grantsOff ? "sim" : "nao"; document.getElementById("heObsInput").value = d.obs || ""; delBtn.style.display = "inline-flex"; }
+        else { document.getElementById("heDayModalTitle").textContent = "⏱️ Cadastrar Dia de Hora Extra"; document.getElementById("heDateInput").value = TODAY_ISO; document.getElementById("heTitleInput").value = ""; document.getElementById("heGrantsOffSelect").value = "sim"; document.getElementById("heObsInput").value = ""; delBtn.style.display = "none"; }
+        document.getElementById("heDayModal").classList.add("open");
+      });
+    }
+    function saveHeDayModal() {
+      const date = document.getElementById("heDateInput").value, title = document.getElementById("heTitleInput").value.trim(), grantsOff = document.getElementById("heGrantsOffSelect").value === "sim", obs = document.getElementById("heObsInput").value.trim();
+      if (!date || !title) { alert("Informe a data e o título."); return; }
+      if (editingHeOldDate) { const d = appState.overtimeDays.find((x) => x.date === editingHeOldDate); if (d) { if (date !== editingHeOldDate && appState.overtimeDays.some((x) => x.date === date)) { alert("Data já cadastrada."); return; } d.date = date; d.title = title; d.grantsOff = grantsOff; d.obs = obs; } }
+      else { if (appState.overtimeDays.some((x) => x.date === date)) { alert("Data já cadastrada."); return; } appState.overtimeDays.push({ date, title, grantsOff, obs, finalized: false, participants: {} }); }
+      saveState(); closeModal("heDayModal"); renderAll();
+    }
+    function deleteHeDay() { if (!editingHeOldDate) return; appState.overtimeDays = appState.overtimeDays.filter((x) => x.date !== editingHeOldDate); saveState(); closeModal("heDayModal"); renderAll(); }
+    function toggleOvertimeParticipant(dateIso, name) {
+      requireAuth(() => {
+        const day = appState.overtimeDays.find((d) => d.date === dateIso); if (!day) return;
+        if (!day.participants) day.participants = {};
+        const cur = day.participants[name] || { going: false, folgaDada: false, folgaDate: "", folgaVendida: false, vendaObs: "" }, willGo = !cur.going;
+        if (willGo) { const al = getAbsenceAlertForOvertime(name, dateIso); if (al && !confirm(`Atenção: ${name} está "${al.text}" em ${formatDateBR(dateIso)}.\n\nDeseja mesmo selecionar para Hora Extra?`)) return; }
+        day.participants[name] = {
+          going: willGo,
+          folgaDada: willGo ? cur.folgaDada : false,
+          folgaDate: willGo ? cur.folgaDate : "",
+          folgaVendida: willGo ? cur.folgaVendida : false,
+          vendaObs: willGo ? cur.vendaObs : ""
+        };
+        saveState(); renderAll();
+      });
+    }
+
+    /* DIREITO A FOLGA + DATA DA FOLGA NA CHAMADA + LÁPIS VENDER FOLGA */
+    function getGroupedEligibleOvertimeFolgas(names) {
+      const allowedSet = new Set(names), groups = [];
+      [...appState.overtimeDays].sort((a, b) => a.date.localeCompare(b.date)).forEach((day) => {
+        if (!day.grantsOff || !(day.date < TODAY_ISO)) return;
+        const people = [];
+        Object.entries(day.participants || {}).forEach(([name, p]) => {
+          if (p.going && allowedSet.has(name)) {
+            people.push({
+              name,
+              folgaDada: Boolean(p.folgaDada),
+              folgaDate: p.folgaDate || "",
+              folgaVendida: Boolean(p.folgaVendida),
+              vendaObs: p.vendaObs || ""
+            });
+          }
+        });
+        if (people.length) {
+          people.sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
+          groups.push({ date: day.date, title: day.title, obs: day.obs || "", people });
+        }
+      });
+      return groups;
+    }
+
+    function toggleHeAccordion(scope, dateIso) {
+      const s = scope === "overview" ? expandedOverviewHe : expandedObsHe;
+      if (s.has(dateIso)) s.delete(dateIso); else s.add(dateIso);
+      renderAll();
+    }
+
+    function renderCollapsibleHeFolgas(containerId, names, expandedSet, scope) {
+      const container = document.getElementById(containerId);
+      const groups = getGroupedEligibleOvertimeFolgas(names);
+
+      if (!groups.length) {
+        container.innerHTML = `<div class="empty-state">Nenhum colaborador com direito a folga de hora extra vencida no filtro atual.</div>`;
+        return;
+      }
+
+      container.innerHTML = groups.map((grp) => {
+        const isExp = expandedSet.has(grp.date);
+        const pend = grp.people.filter((p) => !p.folgaDada && !p.folgaVendida).length;
+        const concluidos = grp.people.length - pend;
+
+        return `
+          <div class="he-accordion-group ${isExp ? "expanded" : ""}">
+            <button type="button" class="he-accordion-header" onclick="toggleHeAccordion('${scope}', '${grp.date}')">
+              <div>
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <strong style="font-size:13.5px;">⏱️ ${formatDateBR(grp.date)} — ${escapeHtml(grp.title)}</strong>
+                  <span class="badge ${pend > 0 ? "badge-folga" : "badge-presente"}">
+                    ${pend > 0 ? `${pend} pendente(s)` : "Todas resolvidas"} (${concluidos}/${grp.people.length})
+                  </span>
+                </div>
+                ${grp.obs ? `<div style="font-size:11.5px; color:#64748b; margin-top:2px;">Obs H.E.: ${escapeHtml(grp.obs)}</div>` : ""}
+              </div>
+              <span class="btn" style="padding:4px 9px; font-size:11.5px;">
+                ${isExp ? "▲ Minimizar" : `▼ Estender (${grp.people.length})`}
+              </span>
+            </button>
+            <div class="${scope === "obs" ? "he-accordion-grid-body" : "he-accordion-body"}">
+              ${grp.people.map((person) => {
+                let statusBadge = `<span class="badge badge-folga">🎁 Direito a Folga</span>`;
+                let cardExtraClass = "";
+                let subInfo = "";
+
+                if (person.folgaVendida) {
+                  statusBadge = `<span class="badge badge-atestado">💰 Folga Vendida</span>`;
+                  cardExtraClass = "vendida";
+                  subInfo = `<div style="font-size:11.5px; color:#b45309; font-weight:600;">Não lançada como folga na Chamada${person.vendaObs ? " • " + escapeHtml(person.vendaObs) : ""}</div>`;
+                } else if (person.folgaDada) {
+                  statusBadge = `<span class="badge badge-presente">✅ Folga Dada (${formatDateBR(person.folgaDate)})</span>`;
+                  cardExtraClass = "concedida";
+                  subInfo = `<div style="font-size:11.5px; color:#15803d; font-weight:600;">Lançada na Chamada no dia ${formatDateBR(person.folgaDate)}</div>`;
+                }
+
+                const primaryBtn = person.folgaDada
+                  ? `<button class="btn" onclick="unmarkFolgaDada('${grp.date}', '${escapeAttr(person.name)}')">↩️ Desmarcar Folga Dada</button>`
+                  : `<button class="btn btn-green" onclick="openGrantFolgaModal('${grp.date}', '${escapeAttr(person.name)}')">✓ Marcar Folga como Dada</button>`;
+
+                const sellBtn = `
+                  <button
+                    class="btn btn-amber"
+                    title="Vender folga (não lança folga na chamada)"
+                    onclick="openSellFolgaModal('${grp.date}', '${escapeAttr(person.name)}')"
+                  >
+                    💰 ${person.folgaVendida ? "Editar Venda" : "Vender Folga"}
+                  </button>
+                  <button
+                    class="btn"
+                    title="Editar ou abonar falta usando H.H."
+                    onclick="openEditHeFolgaModal('${grp.date}', '${escapeAttr(person.name)}')"
+                  >
+                    ✏️ Editar
+                  </button>
+                `;
+
+                return `
+                  <div class="obs-card he-card ${cardExtraClass}">
+                    <div>
+                      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                        <strong style="font-size:13px;">${escapeHtml(person.name)}</strong>
+                        ${statusBadge}
+                      </div>
+                      ${subInfo ? `<div style="margin-top:4px;">${subInfo}</div>` : ""}
+                    </div>
+                    <div style="display:flex; justify-content:flex-end; gap:6px; flex-wrap:wrap; margin-top:4px;">
+                      ${sellBtn}
+                      ${primaryBtn}
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function updateGrantFolgaSectorPreview() {
+      if (!activeGrantFolgaContext) return;
+      const { name } = activeGrantFolgaContext;
+      const chosenDate = document.getElementById("grantFolgaDateInput").value || TODAY_ISO;
+      const previewEl = document.getElementById("grantFolgaSectorPreview");
+      if (previewEl) {
+        previewEl.innerHTML = buildSectorImpactHtml(name, chosenDate);
+      }
+    }
+
+    function openGrantFolgaModal(heDate, name) {
+      requireAuth(() => {
+        const day = appState.overtimeDays.find((d) => d.date === heDate);
+        if (!day || !day.participants || !day.participants[name]) return;
+        activeGrantFolgaContext = { heDate, name };
+        const setor = appState.employees[name].setor || "Sem Setor";
+        document.getElementById("grantFolgaDesc").textContent = `${name} (Setor: ${setor}) • Referente à Hora Extra de ${formatDateBR(heDate)} (${day.title})`;
+        document.getElementById("grantFolgaDateInput").value = day.participants[name].folgaDate || TODAY_ISO;
+        updateGrantFolgaSectorPreview();
+        document.getElementById("grantFolgaModal").classList.add("open");
+      });
+    }
+
+    function confirmGrantFolgaModal() {
+      if (!activeGrantFolgaContext) return;
+      const { heDate, name } = activeGrantFolgaContext;
+      const chosenDate = document.getElementById("grantFolgaDateInput").value;
+      if (!chosenDate) { alert("Selecione o dia em que a folga será dada."); return; }
+
+      const info = analyzeSectorStaffingOnDate(name, chosenDate);
+      if (info.hasAlert) {
+        const absentNames = info.othersAbsent.map((o) => `• ${o.name} (${o.statusLabel})`).join("\n");
+        const msg = `🚨 ALERTA DE DESFALQUE NO SETOR "${info.setor.toUpperCase()}" (${formatDateBR(chosenDate)})\n\n` +
+          `${info.alerts.join("\n")}\n\n` +
+          `Restarão apenas ${info.remainingAfterFolga} de ${info.totalSetor} pessoas trabalhando no setor.\n` +
+          (absentNames ? `\nQuem já está fora neste dia:\n${absentNames}\n` : "") +
+          `\nDeseja confirmar a folga mesmo assim?`;
+        if (!confirm(msg)) return;
+      }
+
+      const day = appState.overtimeDays.find((d) => d.date === heDate);
+      const emp = appState.employees[name];
+      if (!day || !emp) return;
+
+      const prevFolgaDate = day.participants[name].folgaDate;
+      if (prevFolgaDate && prevFolgaDate !== chosenDate && emp.records[prevFolgaDate] && emp.records[prevFolgaDate].status === "folga") {
+        delete emp.records[prevFolgaDate];
+      }
+
+      day.participants[name].folgaDada = true;
+      day.participants[name].folgaDate = chosenDate;
+      day.participants[name].folgaVendida = false;
+      day.participants[name].vendaObs = "";
+
+      const autoObs = `Folga referente à H.E. de ${formatDateBR(heDate)} (${day.title})`;
+      const existingObs = (emp.records[chosenDate] && emp.records[chosenDate].obs) || "";
+      emp.records[chosenDate] = {
+        status: "folga",
+        obs: existingObs ? `${existingObs} | ${autoObs}` : autoObs
+      };
+
+      saveState();
+      closeModal("grantFolgaModal");
+      renderAll();
+    }
+
+    function unmarkFolgaDada(heDate, name) {
+      requireAuth(() => {
+        const day = appState.overtimeDays.find((d) => d.date === heDate);
+        const emp = appState.employees[name];
+        if (!day || !day.participants || !day.participants[name]) return;
+
+        const oldDate = day.participants[name].folgaDate;
+        day.participants[name].folgaDada = false;
+        day.participants[name].folgaDate = "";
+
+        if (oldDate && emp && emp.records[oldDate] && emp.records[oldDate].status === "folga") {
+          delete emp.records[oldDate];
+        }
+
+        saveState();
+        renderAll();
+      });
+    }
+
+    function openSellFolgaModal(heDate, name) {
+      requireAuth(() => {
+        const day = appState.overtimeDays.find((d) => d.date === heDate);
+        if (!day || !day.participants || !day.participants[name]) return;
+        const p = day.participants[name];
+        activeSellFolgaContext = { heDate, name };
+        document.getElementById("sellFolgaDesc").textContent = `${name} • Referente à Hora Extra de ${formatDateBR(heDate)} (${day.title})`;
+        document.getElementById("sellFolgaObsInput").value = p.vendaObs || "";
+        document.getElementById("btnCancelSoldFolga").style.display = p.folgaVendida ? "inline-flex" : "none";
+        document.getElementById("sellFolgaModal").classList.add("open");
+        setTimeout(() => document.getElementById("sellFolgaObsInput").focus(), 50);
+      });
+    }
+
+    function confirmSellFolgaModal() {
+      if (!activeSellFolgaContext) return;
+      const { heDate, name } = activeSellFolgaContext;
+      const day = appState.overtimeDays.find((d) => d.date === heDate);
+      const emp = appState.employees[name];
+      if (!day || !emp) return;
+
+      const oldDate = day.participants[name].folgaDate;
+      if (oldDate && emp.records[oldDate] && emp.records[oldDate].status === "folga") {
+        delete emp.records[oldDate];
+      }
+
+      day.participants[name].folgaDada = false;
+      day.participants[name].folgaDate = "";
+      day.participants[name].folgaVendida = true;
+      day.participants[name].vendaObs = document.getElementById("sellFolgaObsInput").value.trim();
+
+      saveState();
+      closeModal("sellFolgaModal");
+      renderAll();
+    }
+
+    function cancelSoldFolgaModal() {
+      if (!activeSellFolgaContext) return;
+      const { heDate, name } = activeSellFolgaContext;
+      const day = appState.overtimeDays.find((d) => d.date === heDate);
+      if (day && day.participants && day.participants[name]) {
+        day.participants[name].folgaVendida = false;
+        day.participants[name].vendaObs = "";
+      }
+      saveState();
+      closeModal("sellFolgaModal");
+      renderAll();
+    }
+
+    let activeEditHeFolgaContext = null;
+
+    function openEditHeFolgaModal(heDate, name) {
+      requireAuth(() => {
+        const day = appState.overtimeDays.find((d) => d.date === heDate);
+        if (!day || !day.participants || !day.participants[name]) return;
+        activeEditHeFolgaContext = { heDate, name };
+        const emp = appState.employees[name];
+        const faltaDates = Object.keys((emp && emp.records) || {})
+          .filter((dt) => emp.records[dt] && emp.records[dt].status === "falta")
+          .sort();
+        const defaultFaltaDate = faltaDates.length ? faltaDates[faltaDates.length - 1] : TODAY_ISO;
+        document.getElementById("editHeFolgaDesc").textContent = `${name} • H.E. de ${formatDateBR(heDate)} (${day.title})`;
+        document.getElementById("editHeFaltaDateInput").value = defaultFaltaDate;
+        document.getElementById("editHeAbonoHoursInput").value = day.participants[name].abonoHoras || "8";
+        document.getElementById("editHeAbonoObsInput").value = day.participants[name].abonoObs || "";
+        document.getElementById("editHeFolgaModal").classList.add("open");
+      });
+    }
+
+    function confirmAbonarFaltaComHH() {
+      if (!activeEditHeFolgaContext) return;
+      const { heDate, name } = activeEditHeFolgaContext;
+      const faltaDate = document.getElementById("editHeFaltaDateInput").value;
+      const horas = parseFloat(document.getElementById("editHeAbonoHoursInput").value) || 0;
+      const obsText = document.getElementById("editHeAbonoObsInput").value.trim();
+
+      if (!faltaDate) { alert("Informe a data da falta a abonar."); return; }
+      if (horas <= 0) { alert("Informe a quantidade de horas de H.H. usadas no abono."); return; }
+
+      const day = appState.overtimeDays.find((d) => d.date === heDate);
+      const emp = appState.employees[name];
+      if (!day || !emp) return;
+
+      day.participants[name].folgaDada = true;
+      day.participants[name].folgaVendida = false;
+      day.participants[name].abonoHoras = horas;
+      day.participants[name].abonoObs = obsText;
+
+      const note = `Falta abonada com ${horas}h de H.H. (${day.title} - ${formatDateBR(heDate)})${obsText ? " • " + obsText : ""}`;
+      const prevObs = (emp.records[faltaDate] && emp.records[faltaDate].obs) || "";
+      emp.records[faltaDate] = {
+        status: "abonado_hh",
+        obs: prevObs ? `${prevObs} | ${note}` : note
+      };
+
+      saveState();
+      closeModal("editHeFolgaModal");
+      renderAll();
+    }
+
+    function updatePendingFolgaBadge() {
+      const cnt = getGroupedEligibleOvertimeFolgas(Object.keys(appState.employees)).reduce(
+        (s, g) => s + g.people.filter((p) => !p.folgaDada && !p.folgaVendida).length,
+        0
+      );
+      const b = document.getElementById("badgeFolgaPendente");
+      b.style.display = cnt > 0 ? "inline-block" : "none";
+      b.textContent = cnt;
+    }
+
+    /* 4. JANTA (INTERCALADO AUTOMÁTICO APÓS O 1º DIA DEFINIDO) */
+    function diffDaysISO(startIso, endIso) {
+      const d1 = new Date(startIso + "T12:00:00");
+      const d2 = new Date(endIso + "T12:00:00");
+      return Math.round((d2 - d1) / 86400000);
+    }
+
+    function alternateDinnerSlot(baseTime, dayDiff) {
+      if (dayDiff % 2 === 0) return baseTime;
+      if (baseTime === "01:30") return "02:30";
+      if (baseTime === "02:30") return "01:30";
+      const [hh, mm] = baseTime.split(":").map((x) => parseInt(x, 10));
+      if (isNaN(hh) || isNaN(mm)) return baseTime;
+      const nextH = hh === 1 ? 2 : hh === 2 ? 1 : (hh + 1) % 24;
+      return `${String(nextH).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
+    }
+
+    function getEffectiveDinnerInfo(dateIso, name) {
+      const sched = appState.dinnerSchedule || {};
+      if (sched[dateIso] && sched[dateIso][name]) {
+        return { time: sched[dateIso][name], isAuto: false, anchorDate: dateIso };
+      }
+      const prevDates = Object.keys(sched)
+        .filter((dt) => dt < dateIso && sched[dt] && sched[dt][name])
+        .sort();
+      if (!prevDates.length) {
+        return { time: "", isAuto: false, anchorDate: "" };
+      }
+      const anchorDate = prevDates[prevDates.length - 1];
+      const baseTime = sched[anchorDate][name];
+      const daysElapsed = diffDaysISO(anchorDate, dateIso);
+      return {
+        time: alternateDinnerSlot(baseTime, daysElapsed),
+        isAuto: true,
+        anchorDate
+      };
+    }
+
+    function getDinnerTime(dateIso, name) {
+      return getEffectiveDinnerInfo(dateIso, name).time;
+    }
+
+    function renderJantaTab(names, dates) {
+      const setorFilter = document.getElementById("filterSetorSelect").value;
+      document.getElementById("jantaSubtitle").textContent =
+        `Datas da chamada (${dates.length} ${dates.length === 1 ? "dia" : "dias"}) • ${setorFilter ? `Setor: ${setorFilter}` : "Agrupado por setor"} • Basta preencher a 1ª data (ex.: 01:30) que os dias seguintes intercalam automaticamente (02:30 → 01:30)`;
+
+      document.getElementById("jantaThead").innerHTML = `
+        <tr>
+          <th class="sticky-col-name">Colaborador (${names.length})</th>
+          <th>Setor</th>
+          ${dates.map((dt) => `<th style="min-width:145px;">🍽️ ${formatDateBR(dt)}</th>`).join("")}
+        </tr>
+      `;
+
+      const sectorOrder = [...SETORES_OPCOES, "Sem Setor"];
+      const bySector = {};
+      names.forEach((n) => {
+        const allHidden = dates.length > 0 && dates.every((dt) => isHiddenSubsequentAfastFerias(n, dt));
+        if (allHidden) return;
+        const s = (appState.employees[n].setor || "").trim() || "Sem Setor";
+        if (!bySector[s]) bySector[s] = [];
+        bySector[s].push(n);
+      });
+
+      const activeSectors = sectorOrder.filter((s) => bySector[s] && bySector[s].length > 0);
+      Object.keys(bySector).forEach((s) => {
+        if (!activeSectors.includes(s)) activeSectors.push(s);
+      });
+
+      if (!activeSectors.length) {
+        document.getElementById("jantaTbody").innerHTML = `<tr><td colspan="${dates.length + 2}" style="text-align:center; padding:24px; color:#64748b;">Nenhum colaborador encontrado para o filtro selecionado.</td></tr>`;
+        return;
+      }
+
+      const rowsHtml = activeSectors.map((sectorName) => {
+        const groupPeople = bySector[sectorName];
+        const groupHeader = `
+          <tr class="sector-group-row">
+            <td colspan="${dates.length + 2}">🏷️ Setor: ${escapeHtml(sectorName)} (${groupPeople.length})</td>
+          </tr>
+        `;
+
+        const personRows = groupPeople.map((name) => {
+          const effSetor = appState.employees[name].setor || "Sem Setor";
+          const cells = dates.map((dt) => {
+            const info = getEffectiveDinnerInfo(dt, name);
+            const eff = getEffectiveDayData(name, dt);
+            const isAbsent = eff.status && eff.status !== "presente";
+            const inputClass = info.time ? (info.isAuto ? "time-input auto-alt" : "time-input filled") : "time-input";
+            return `
+              <td>
+                <input
+                  type="time"
+                  class="${inputClass}"
+                  value="${escapeAttr(info.time)}"
+                  onchange="handleDinnerTimeChange(this, '${escapeAttr(name)}', '${dt}')"
+                />
+                ${info.isAuto ? `<div class="auto-janta-tag">🔄 Intercalado (base ${formatDateBR(info.anchorDate)})</div>` : ""}
+                ${isAbsent ? `<div style="font-size:10px; color:#b45309; margin-top:2px;">Status: ${escapeHtml(eff.status)}</div>` : ""}
+              </td>
+            `;
+          }).join("");
+
+          return `
+            <tr>
+              <td class="sticky-col-name">${escapeHtml(name)}</td>
+              <td><span class="badge badge-folga">${escapeHtml(effSetor)}</span></td>
+              ${cells}
+            </tr>
+          `;
+        }).join("");
+
+        return groupHeader + personRows;
+      }).join("");
+
+      document.getElementById("jantaTbody").innerHTML = rowsHtml;
+    }
+
+    function handleDinnerTimeChange(inputEl, name, dateIso) {
+      const newVal = (inputEl.value || "").trim();
+      const prevInfo = getEffectiveDinnerInfo(dateIso, name);
+      inputEl.value = prevInfo.time;
+
+      requireAuth(() => {
+        if (!appState.dinnerSchedule) appState.dinnerSchedule = {};
+        if (!appState.dinnerSchedule[dateIso]) appState.dinnerSchedule[dateIso] = {};
+        if (newVal) {
+          appState.dinnerSchedule[dateIso][name] = newVal;
+        } else {
+          delete appState.dinnerSchedule[dateIso][name];
+          if (!Object.keys(appState.dinnerSchedule[dateIso]).length) {
+            delete appState.dinnerSchedule[dateIso];
+          }
+        }
+        saveState();
+        renderAll();
+      });
+    }
+
+    function applyBulkJantaTime() {
+      const timeVal = (document.getElementById("bulkJantaTimeInput").value || "").trim();
+      if (!timeVal) { alert("Escolha um horário inicial (ex.: 01:30 ou 02:30)."); return; }
+      const names = getFilteredEmployeeNames();
+      const { start, end } = getFilterRange();
+      const dates = enumerateDates(start, end);
+      if (!names.length || !dates.length) return;
+
+      requireAuth(() => {
+        if (!appState.dinnerSchedule) appState.dinnerSchedule = {};
+        const firstDate = dates[0];
+        dates.forEach((dt) => {
+          if (!appState.dinnerSchedule[dt]) return;
+          names.forEach((n) => delete appState.dinnerSchedule[dt][n]);
+          if (!Object.keys(appState.dinnerSchedule[dt]).length) delete appState.dinnerSchedule[dt];
+        });
+        if (!appState.dinnerSchedule[firstDate]) appState.dinnerSchedule[firstDate] = {};
+        names.forEach((n) => {
+          appState.dinnerSchedule[firstDate][n] = timeVal;
+        });
+        saveState();
+        renderAll();
+      });
+    }
+
+    function clearBulkJantaTime() {
+      const names = getFilteredEmployeeNames();
+      const { start, end } = getFilterRange();
+      const dates = enumerateDates(start, end);
+      if (!names.length || !dates.length) return;
+
+      requireAuth(() => {
+        if (!appState.dinnerSchedule) return;
+        dates.forEach((dt) => {
+          if (!appState.dinnerSchedule[dt]) return;
+          names.forEach((n) => {
+            delete appState.dinnerSchedule[dt][n];
+          });
+          if (!Object.keys(appState.dinnerSchedule[dt]).length) {
+            delete appState.dinnerSchedule[dt];
+          }
+        });
+        saveState();
+        renderAll();
+      });
+    }
+
+    /* 5. TREINAMENTO */
+    function renderTreinamentoTab(names) {
+      let gv = 0, rw = 0, hm = 0;
+      names.forEach((n) => { const e = appState.employees[n]; if (e.trainGv) gv++; if (e.trainRework) rw++; if (e.trainHotmelt) hm++; });
+      const tot = names.length, pct = (v) => (tot > 0 ? ((v / tot) * 100).toFixed(1).replace(".", ",") + "%" : "0,0%");
+      document.getElementById("kpiTrainGv").textContent = gv; document.getElementById("kpiTrainGvSub").textContent = `${pct(gv)} da equipe filtrada`;
+      document.getElementById("kpiTrainRework").textContent = rw; document.getElementById("kpiTrainReworkSub").textContent = `${pct(rw)} da equipe filtrada`;
+      document.getElementById("kpiTrainHotmelt").textContent = hm; document.getElementById("kpiTrainHotmeltSub").textContent = `${pct(hm)} da equipe filtrada`;
+      const mk = (n, f, l, c) => `<label class="train-check-wrap ${c ? "trained" : ""}" onclick="event.preventDefault(); toggleTraining('${escapeAttr(n)}', '${f}')"><input type="checkbox" ${c ? "checked" : ""} style="pointer-events:none;" /><span>${c ? `✓ Treinado (${l})` : "Não treinado"}</span></label>`;
+      document.getElementById("treinamentoTbody").innerHTML = names.map((n) => { const e = appState.employees[n]; return `<tr><td class="sticky-col-name">${escapeHtml(n)}</td><td>${e.setor ? escapeHtml(e.setor) : "<span style='color:#94a3b8;'>Sem setor</span>"}</td><td>${mk(n, "trainGv", "GV", e.trainGv)}</td><td>${mk(n, "trainRework", "Rework", e.trainRework)}</td><td>${mk(n, "trainHotmelt", "Hot melt", e.trainHotmelt)}</td></tr>`; }).join("");
+    }
+    function toggleTraining(name, field) { requireAuth(() => { const e = appState.employees[name]; if (e) { e[field] = !e[field]; saveState(); renderAll(); } }); }
+
+    /* 6. CADASTRO */
+    function renderCadastroTable(names) {
+      document.getElementById("cadastroTbody").innerHTML = names.map((name) => {
+        const emp = appState.employees[name], tel = (emp.telefone || "").trim(), end = (emp.endereco || "").trim();
+        return `<tr><td class="sticky-col-name">${escapeHtml(name)}</td><td><select class="control-select" style="min-width:165px;" onchange="handleSetorChange(this, '${escapeAttr(name)}')"><option value="">— Selecionar Setor —</option>${SETORES_OPCOES.map((s) => `<option value="${s}" ${emp.setor === s ? "selected" : ""}>${s}</option>`).join("")}</select></td><td><span class="editable-chip ${tel ? "" : "empty"}" onclick="openFieldModal('${escapeAttr(name)}', 'telefone', 'Telefone')"><span>${tel ? escapeHtml(tel) : "Adicionar telefone..."}</span><span>✏️</span></span></td><td><span class="editable-chip ${end ? "" : "empty"}" onclick="openFieldModal('${escapeAttr(name)}', 'endereco', 'Endereço')"><span>${end ? escapeHtml(end) : "Adicionar endereço..."}</span><span>✏️</span></span></td><td style="text-align:right;"><button type="button" class="btn btn-danger" onclick="deleteEmployee('${escapeAttr(name)}')">🗑️ Excluir</button></td></tr>`;
+      }).join("");
+    }
+    function handleSetorChange(selectEl, name) { const ns = selectEl.value; selectEl.value = appState.employees[name].setor || ""; requireAuth(() => { appState.employees[name].setor = ns; saveState(); renderAll(); }); }
+    function openAddEmployeeModal() { requireAuth(() => { document.getElementById("newEmpNameInput").value = ""; document.getElementById("newEmpSetorSelect").value = ""; document.getElementById("newEmpTelInput").value = ""; document.getElementById("newEmpEndInput").value = ""; document.getElementById("addEmployeeModal").classList.add("open"); }); }
+    function confirmAddEmployee() {
+      const f = cleanName(document.getElementById("newEmpNameInput").value);
+      if (!f) { alert("Informe o nome."); return; }
+      if (appState.employees[f]) { alert("Já cadastrado."); return; }
+      appState.employees[f] = { setor: document.getElementById("newEmpSetorSelect").value, telefone: document.getElementById("newEmpTelInput").value.trim(), endereco: document.getElementById("newEmpEndInput").value.trim(), trainGv: false, trainRework: false, trainHotmelt: false, records: {}, ranges: [] };
+      saveState(); closeModal("addEmployeeModal"); renderAll();
+    }
+    function deleteEmployee(name) { requireAuth(() => { if (!confirm(`Excluir "${name}"?`)) return; delete appState.employees[name]; (appState.overtimeDays || []).forEach((d) => { if (d.participants) delete d.participants[name]; }); if (appState.dinnerSchedule) Object.keys(appState.dinnerSchedule).forEach((dt) => delete appState.dinnerSchedule[dt][name]); saveState(); renderAll(); }); }
+    function openFieldModal(name, key, label) { requireAuth(() => { activeFieldContext = { name, key, label }; document.getElementById("fieldModalTitle").textContent = `Editar ${label}`; document.getElementById("fieldModalDesc").textContent = name; document.getElementById("fieldModalLabel").textContent = label; document.getElementById("fieldModalInput").value = appState.employees[name][key] || ""; document.getElementById("fieldModal").classList.add("open"); }); }
+    function saveFieldModal() { if (!activeFieldContext) return; appState.employees[activeFieldContext.name][activeFieldContext.key] = document.getElementById("fieldModalInput").value.trim(); saveState(); closeModal("fieldModal"); renderAll(); }
+
+    /* 7. OBSERVAÇÕES (INCLUI FOLGAS VENDIDAS) */
+    function renderObservationsTab(names, dates) {
+      renderCollapsibleHeFolgas("obsHeFolgaContainer", names, expandedObsHe, "obs");
+
+      const allowedSet = new Set(names);
+      const soldItems = [];
+      [...appState.overtimeDays].sort((a, b) => a.date.localeCompare(b.date)).forEach((day) => {
+        Object.entries(day.participants || {}).forEach(([name, p]) => {
+          if (p.going && p.folgaVendida && allowedSet.has(name)) {
+            soldItems.push({
+              heDate: day.date,
+              heTitle: day.title,
+              name,
+              vendaObs: p.vendaObs || ""
+            });
+          }
+        });
+      });
+
+      const soldContainer = document.getElementById("obsSoldFolgasContainer");
+      if (!soldItems.length) {
+        soldContainer.innerHTML = `<div class="empty-state">Nenhuma folga vendida registrada no filtro atual.</div>`;
+      } else {
+        soldContainer.innerHTML = soldItems.map((s) => `
+          <div class="obs-card he-card vendida">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <strong>💰 ${escapeHtml(s.name)}</strong>
+                <span class="badge badge-atestado">Folga Vendida</span>
+              </div>
+              <div style="font-size:11.5px; color:#64748b; margin-top:3px;">
+                H.E. de ${formatDateBR(s.heDate)} — ${escapeHtml(s.heTitle)}
+              </div>
+              ${s.vendaObs ? `<div style="margin-top:8px; font-size:12.5px; color:#78350f;">Obs: ${escapeHtml(s.vendaObs)}</div>` : `<div style="margin-top:8px; font-size:12px; color:#92400e;">Convertida em venda (não entra na Chamada)</div>`}
+            </div>
+            <div style="display:flex; justify-content:flex-end;">
+              <button class="btn btn-amber" onclick="openSellFolgaModal('${s.heDate}', '${escapeAttr(s.name)}')">✏️ Editar Venda</button>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      const items = [];
+      names.forEach((n) => dates.forEach((dt) => { const eff = getEffectiveDayData(n, dt); if ((eff.obs || "").trim()) items.push({ name: n, date: dt, status: eff.status, obs: eff.obs.trim() }); }));
+      const stMap = { presente: "Presente", falta: "Falta", atestado: "Atestado", folga: "Folga", ferias: "Férias", afastamento: "Afastamento" };
+      document.getElementById("obsListContainer").innerHTML = !items.length ? `<div class="empty-state">Nenhuma observação (★) registrada nas datas filtradas.</div>` : items.map((i) => `<div class="obs-card"><div><div style="display:flex; justify-content:space-between; gap:8px;"><strong>★ ${escapeHtml(i.name)}</strong><span style="font-size:11.5px; font-weight:700; color:#475569;">${formatDateBR(i.date)}</span></div><div style="margin-top:4px;">${i.status ? `<span class="badge badge-${i.status}">${stMap[i.status] || i.status}</span>` : `<span class="badge badge-afastamento">Sem status</span>`}</div><div style="margin-top:8px; font-size:13px;">${escapeHtml(i.obs)}</div></div><div style="display:flex; justify-content:flex-end;"><button class="btn" onclick="openObsModal('${escapeAttr(i.name)}', '${i.date}')">✏️ Editar Observação</button></div></div>`).join("");
+    }
+
+    /* 8. PRINT */
+    function renderPrintTab(names, dates, start, end) {
+      document.getElementById("printPeriodLabel").textContent = `Período: ${formatDateBR(start)} até ${formatDateBR(end)} (${dates.length} ${dates.length === 1 ? "dia" : "dias"}) • Equipe exibida: ${names.length}`;
+      document.getElementById("printGeneratedAt").textContent = `Data Base: ${formatDateBR(TODAY_ISO)}`;
+      const c = { presente: 0, falta: 0, atestado: 0, folga: 0, ferias: 0, afastamento: 0 };
+      names.forEach((n) => dates.forEach((dt) => { const eff = getEffectiveDayData(n, dt); if (eff.status && c[eff.status] !== undefined) c[eff.status]++; }));
+      document.getElementById("printMiniKpis").innerHTML = `<div class="print-mini-box"><strong>${c.presente}</strong><span>Presentes</span></div><div class="print-mini-box"><strong>${c.falta}</strong><span>Faltas</span></div><div class="print-mini-box"><strong>${c.atestado}</strong><span>Atestados</span></div><div class="print-mini-box"><strong>${c.folga}</strong><span>Folgas</span></div><div class="print-mini-box"><strong>${c.ferias}</strong><span>Férias</span></div><div class="print-mini-box"><strong>${c.afastamento}</strong><span>Afastamentos</span></div>`;
+      const stMap = { presente: "Presente", falta: "Falta", atestado: "Atestado", folga: "Folga", ferias: "Férias", afastamento: "Afastamento" };
+      document.getElementById("printThead").innerHTML = `<tr><th class="sticky-col-name">Colaborador (${names.length})</th><th>Setor</th>${dates.map((dt) => `<th>${formatDateBR(dt)}</th>`).join("")}</tr>`;
+      document.getElementById("printTbody").innerHTML = names.map((n) => `<tr><td class="sticky-col-name">${escapeHtml(n)}</td><td>${escapeHtml(appState.employees[n].setor || "—")}</td>${dates.map((dt) => { const eff = getEffectiveDayData(n, dt); const jHr = getDinnerTime(dt, n); return `<td>${eff.status ? `<span class="badge badge-${eff.status}">${stMap[eff.status]}</span>` : `<span style="color:#94a3b8;">—</span>`}${jHr ? `<div style="font-size:10.5px; color:#1d4ed8; font-weight:700; margin-top:2px;">🍽️ Janta: ${escapeHtml(jHr)}</div>` : ""}${eff.fromRange ? `<div style="font-size:10px; color:#6d28d9; margin-top:2px;">Até ${formatDateBR(eff.fromRange.endDate)}</div>` : ""}${(eff.obs || "").trim() ? `<div style="font-size:11px; color:#92400e; margin-top:3px; white-space:normal; max-width:210px;">★ ${escapeHtml(eff.obs.trim())}</div>` : ""}</td>`; }).join("")}</tr>`).join("");
+    }
+
+    function escapeHtml(str) { return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+    function escapeAttr(str) { return String(str).replace(/\\/g, "\\\\").replace(/'/g, "\\'"); }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("filterStartDate").value = TODAY_ISO;
+      document.getElementById("filterEndDate").value = TODAY_ISO;
+      document.getElementById("footerTodayLabel").textContent = formatDateBR(TODAY_ISO);
+      renderAll();
+    });
+  </script>
+</body>
+</html>
