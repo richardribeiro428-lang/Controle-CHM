@@ -121,6 +121,8 @@
     .status-select.st-afastamento { background: var(--slate-bg); border-color: #94a3b8; color: var(--slate-text); }
     .status-select.st-abonado_hh { background: #ecfeff; border-color: #67e8f9; color: #0e7490; }
     .badge-abonado_hh { background: #ecfeff; color: #0e7490; }
+    .status-select.st-descanso_remunerado { background: #f0f9ff; border-color: #7dd3fc; color: #0369a1; }
+    .badge-descanso_remunerado { background: #f0f9ff; color: #0369a1; }
     .status-select.locked-range { cursor: not-allowed; opacity: 0.92; }
     .icon-btn { width: 27px; height: 27px; border-radius: 7px; border: 1px solid #e2e8f0; background: #f8fafc; color: #94a3b8; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 13px; transition: all 0.12s ease; flex-shrink: 0; }
     .icon-btn:hover { border-color: #cbd5e1; color: #475569; }
@@ -348,7 +350,7 @@
 
         <!-- 6. CADASTRO -->
         <section class="tab-section" id="tab-cadastro">
-          <div class="card"><div class="card-header"><div><div class="card-title">Cadastro da Equipe</div><div class="card-subtitle">Selecione o Setor, edite Telefone/Endereço ou adicione/exclua colaboradores no canto direito</div></div><button class="btn btn-primary" onclick="openAddEmployeeModal()">+ Adicionar Colaborador</button></div><div class="table-scroll"><table><thead><tr><th class="sticky-col-name">Colaborador</th><th>Setor</th><th>Telefone</th><th>Endereço</th><th style="text-align:right;">Ações</th></tr></thead><tbody id="cadastroTbody"></tbody></table></div></div>
+          <div class="card"><div class="card-header"><div><div class="card-title">Cadastro da Equipe</div><div class="card-subtitle">Selecione o Setor, edite Telefone/Endereço ou adicione/exclua colaboradores no canto direito</div></div><button class="btn btn-primary" onclick="openAddEmployeeModal()">+ Adicionar Colaborador</button></div><div class="table-scroll"><table><thead><tr><th class="sticky-col-name">Colaborador</th><th>Setor</th><th>Folga Semanal</th><th>Telefone</th><th>Endereço</th><th style="text-align:right;">Ações</th></tr></thead><tbody id="cadastroTbody"></tbody></table></div></div>
         </section>
 
         <!-- 7. OBSERVAÇÕES -->
@@ -461,7 +463,7 @@
   </div>
 
   <!-- MODAL ADICIONAR COLABORADOR -->
-  <div class="modal-backdrop" id="addEmployeeModal"><div class="modal-box"><div class="modal-title">➕ Adicionar Colaborador</div><div class="form-group"><label for="newEmpNameInput">Nome Completo</label><input type="text" id="newEmpNameInput" class="control-input" /></div><div class="form-group"><label for="newEmpSetorSelect">Setor</label><select id="newEmpSetorSelect" class="control-select"><option value="">— Selecionar Setor —</option><option value="Rework">Rework</option><option value="Adm">Adm</option><option value="GV">GV</option><option value="Hot melt">Hot melt</option><option value="Transpaleteira">Transpaleteira</option></select></div><div class="form-group"><label for="newEmpTelInput">Telefone</label><input type="text" id="newEmpTelInput" class="control-input" /></div><div class="form-group"><label for="newEmpEndInput">Endereço</label><input type="text" id="newEmpEndInput" class="control-input" /></div><div class="modal-actions"><button class="btn" onclick="closeModal('addEmployeeModal')">Cancelar</button><button class="btn btn-primary" onclick="confirmAddEmployee()">Adicionar</button></div></div></div>
+  <div class="modal-backdrop" id="addEmployeeModal"><div class="modal-box"><div class="modal-title">➕ Adicionar Colaborador</div><div class="form-group"><label for="newEmpNameInput">Nome Completo</label><input type="text" id="newEmpNameInput" class="control-input" /></div><div class="form-group"><label for="newEmpSetorSelect">Setor</label><select id="newEmpSetorSelect" class="control-select"><option value="">— Selecionar Setor —</option><option value="Rework">Rework</option><option value="Adm">Adm</option><option value="GV">GV</option><option value="Hot melt">Hot melt</option><option value="Transpaleteira">Transpaleteira</option></select></div><div class="form-group"><label for="newEmpFolgaSelect">Folga Semanal (2 folgas/semana)</label><select id="newEmpFolgaSelect" class="control-select"><option value="">— Selecionar Folga —</option><option value="sexta_sabado">Sexta e Sábado</option><option value="sabado_domingo">Sábado e Domingo</option></select></div><div class="form-group"><label for="newEmpTelInput">Telefone</label><input type="text" id="newEmpTelInput" class="control-input" /></div><div class="form-group"><label for="newEmpEndInput">Endereço</label><input type="text" id="newEmpEndInput" class="control-input" /></div><div class="modal-actions"><button class="btn" onclick="closeModal('addEmployeeModal')">Cancelar</button><button class="btn btn-primary" onclick="confirmAddEmployee()">Adicionar</button></div></div></div>
 
   <!-- MODAL EDITAR CAMPO -->
   <div class="modal-backdrop" id="fieldModal"><div class="modal-box"><div class="modal-title" id="fieldModalTitle">Editar Campo</div><div class="modal-desc" id="fieldModalDesc"></div><div class="form-group"><label id="fieldModalLabel">Valor</label><input type="text" id="fieldModalInput" class="control-input" onkeydown="if(event.key==='Enter') saveFieldModal()" /></div><div class="modal-actions"><button class="btn" onclick="closeModal('fieldModal')">Cancelar</button><button class="btn btn-primary" onclick="saveFieldModal()">Salvar</button></div></div></div>
@@ -483,6 +485,10 @@
     const SYSTEM_PASS = "21314100";
     const TODAY_ISO = "2026-12-14";
     const SETORES_OPCOES = ["Rework", "Adm", "GV", "Hot melt", "Transpaleteira"];
+    const FOLGA_SEMANAL_OPCOES = [
+      { value: "sexta_sabado", label: "Sexta e Sábado", days: [5, 6] },
+      { value: "sabado_domingo", label: "Sábado e Domingo", days: [6, 0] }
+    ];
     const RAW_NAMES = [
       "RICARDO EUGENIO LAURINDO", "ANA BEATRIZ DA SILVA GABRIEL", "CLAUDIO ALVES DA SILVA", "DALVA MARIA MOREIRA MENDES",
       "FILIPE DE TARSO FERREIRA SOARES RIBEIRO", '"GABRIEL LINIKER BRITO AZEVEDO\n"', "GLADSTON APARECIDO SANTOS",
@@ -494,7 +500,7 @@
       "EMERSON EMANUEL PEREIRA MARTINS SILVA", "RICHARD RIBEIRO NEVES DA SILVA"
     ];
     const STATUS_OPTIONS = [
-      { value: "", label: "— Selecionar —" }, { value: "presente", label: "Presente" }, { value: "falta", label: "Falta" },
+      { value: "", label: "— Selecionar —" }, { value: "presente", label: "Presente" }, { value: "falta", label: "Falta" }, { value: "descanso_remunerado", label: "Descanso Remunerado" },
       { value: "abonado_hh", label: "Abonado (H.H.)" }, { value: "atestado", label: "Atestado" }, { value: "folga", label: "Folga" },
       { value: "ferias", label: "Férias" }, { value: "afastamento", label: "Afastamento" }
     ];
@@ -510,7 +516,7 @@
       const sortedNames = Array.from(new Set(RAW_NAMES.map(cleanName))).sort((a, b) => a.localeCompare(b, "pt-BR"));
       const employees = {};
       sortedNames.forEach((name) => {
-        employees[name] = { setor: "", telefone: "", endereco: "", trainGv: false, trainRework: false, trainHotmelt: false, records: {}, ranges: [] };
+        employees[name] = { setor: "", folgaSemanal: "", telefone: "", endereco: "", trainGv: false, trainRework: false, trainHotmelt: false, records: {}, ranges: [] };
       });
       return { employees, overtimeDays: [], dinnerSchedule: {} };
     }
@@ -543,6 +549,7 @@
         emp.trainGv = Boolean(emp.trainGv);
         emp.trainRework = Boolean(emp.trainRework);
         emp.trainHotmelt = Boolean(emp.trainHotmelt);
+        emp.folgaSemanal = emp.folgaSemanal || "";
       });
       return parsed;
     }
@@ -569,7 +576,7 @@
       const names = Object.keys(state.employees).sort((a, b) => a.localeCompare(b, "pt-BR"));
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(names.map((name) => {
         const e = state.employees[name];
-        return { Nome: name, Setor: e.setor || "", Telefone: e.telefone || "", Endereco: e.endereco || "", Treino_GV: e.trainGv ? "SIM" : "NAO", Treino_Rework: e.trainRework ? "SIM" : "NAO", Treino_Hot_melt: e.trainHotmelt ? "SIM" : "NAO" };
+        return { Nome: name, Setor: e.setor || "", Folga_Semanal: e.folgaSemanal || "", Telefone: e.telefone || "", Endereco: e.endereco || "", Treino_GV: e.trainGv ? "SIM" : "NAO", Treino_Rework: e.trainRework ? "SIM" : "NAO", Treino_Hot_melt: e.trainHotmelt ? "SIM" : "NAO" };
       })), "Equipe");
 
       const chamadasRows = [];
@@ -637,6 +644,7 @@
         const name = String(row.Nome || "").trim(); if (!name) return;
         employees[name] = {
           setor: String(row.Setor || "").trim(),
+          folgaSemanal: String(row.Folga_Semanal || "").trim(),
           telefone: String(row.Telefone || "").trim(),
           endereco: String(row.Endereco || "").trim(),
           trainGv: String(row.Treino_GV || "").toUpperCase() === "SIM",
@@ -767,10 +775,12 @@
     function isHiddenSubsequentAfastFerias(empName, dateIso) {
       const emp = appState.employees[empName];
       if (!emp) return false;
+      // Se há um range de afastamento ou férias, só aparece no 1º dia (startDate); nos dias seguintes fica oculto
       const ongoingRange = (emp.ranges || []).find(
         (r) => (r.status === "afastamento" || r.status === "ferias") && dateIso > r.startDate && dateIso <= r.endDate
       );
       if (ongoingRange) return true;
+      // Se um registro direto de afastamento/ferias foi marcado no dia anterior e não há novo registro hoje
       const direct = emp.records[dateIso];
       if (!direct || !direct.status) {
         const prevDates = Object.keys(emp.records || {}).filter((dt) => dt < dateIso).sort();
@@ -786,6 +796,15 @@
       return false;
     }
 
+    function isScheduledWeeklyRestDay(empName, dateIso) {
+      const emp = appState.employees[empName];
+      if (!emp || !emp.folgaSemanal || !dateIso || dateIso.length < 10) return false;
+      const rule = FOLGA_SEMANAL_OPCOES.find((o) => o.value === emp.folgaSemanal);
+      if (!rule) return false;
+      const dow = new Date(dateIso + "T12:00:00").getDay();
+      return rule.days.includes(dow);
+    }
+
     function getEffectiveDayData(empName, dateIso) {
       const emp = appState.employees[empName], direct = emp.records[dateIso] || { status: "", obs: "" };
       const activeRange = (emp.ranges || []).find((r) => dateIso >= r.startDate && dateIso <= r.endDate);
@@ -795,7 +814,13 @@
         }
         return { status: activeRange.status, obs: direct.obs || "", fromRange: activeRange };
       }
-      return { status: direct.status || "", obs: direct.obs || "", fromRange: null };
+      if (direct.status) {
+        return { status: direct.status, obs: direct.obs || "", fromRange: null };
+      }
+      if (isScheduledWeeklyRestDay(empName, dateIso)) {
+        return { status: "descanso_remunerado", obs: direct.obs || "", fromRange: null, fromWeeklyRest: true };
+      }
+      return { status: "", obs: direct.obs || "", fromRange: null };
     }
     function getFilteredEmployeeNames() {
       const nameQuery = (document.getElementById("filterNameInput").value || "").trim().toLowerCase();
@@ -1044,6 +1069,10 @@
       const outWithNewFolga = alreadyOutCount + 1;
       const remainingAfterFolga = Math.max(0, totalSetor - outWithNewFolga);
 
+      // Regras de alerta de desfalque:
+      // 1) Setor não informado
+      // 2) Já existe qualquer pessoa fora no setor (ex: Transpaleteira com 1 fora, ou Rework com 3 fora)
+      // 3) Restariam poucas pessoas trabalhando (<= 1 ou >= 40% do setor fora)
       const alerts = [];
       if (!setor) {
         alerts.push("Colaborador está sem setor definido no Cadastro.");
@@ -1110,15 +1139,29 @@
         if (newStatus === "folga") {
           const info = analyzeSectorStaffingOnDate(name, dateIso);
           if (info.hasAlert) {
-            const absentNames = info.othersAbsent.map((o) => `• ${o.name} (${o.statusLabel})`).join("\n");
-            const msg = `🚨 ALERTA DE DESFALQUE NO SETOR "${info.setor.toUpperCase()}" (${formatDateBR(dateIso)})\n\n` +
-              `${info.alerts.join("\n")}\n\n` +
-              `Resumo do setor com a folga de ${name}:\n` +
-              `- Total no setor: ${info.totalSetor}\n` +
-              `- Ficarão fora: ${info.outWithNewFolga}\n` +
-              `- Restam trabalhando: ${info.remainingAfterFolga}\n` +
-              (absentNames ? `\nQuem já está fora neste dia:\n${absentNames}\n` : "") +
-              `\nDeseja confirmar mesmo assim a FOLGA para ${name}?`;
+            const absentNames = info.othersAbsent.map((o) => `• ${o.name} (${o.statusLabel})`).join("
+");
+            const msg = `🚨 ALERTA DE DESFALQUE NO SETOR "${info.setor.toUpperCase()}" (${formatDateBR(dateIso)})
+
+` +
+              `${info.alerts.join("
+")}
+
+` +
+              `Resumo do setor com a folga de ${name}:
+` +
+              `- Total no setor: ${info.totalSetor}
+` +
+              `- Ficarão fora: ${info.outWithNewFolga}
+` +
+              `- Restam trabalhando: ${info.remainingAfterFolga}
+` +
+              (absentNames ? `
+Quem já está fora neste dia:
+${absentNames}
+` : "") +
+              `
+Deseja confirmar mesmo assim a FOLGA para ${name}?`;
             if (!confirm(msg)) return;
           }
         }
@@ -1453,19 +1496,40 @@
       renderAll();
     }
 
+    function restoreAbonoToFalta(emp, partData, fallbackDate) {
+      if (!emp || !partData) return;
+      const targetDt = partData.abonoFaltaDate || fallbackDate;
+      if (targetDt && emp.records[targetDt] && emp.records[targetDt].status === "abonado_hh") {
+        const restoredStatus = partData.abonoPrevStatus || "falta";
+        const restoredObs = typeof partData.abonoPrevObs === "string"
+          ? partData.abonoPrevObs
+          : String(emp.records[targetDt].obs || "").replace(/\s*\|\s*Falta abonada com .*$/i, "").replace(/^Falta abonada com .*$/i, "").trim();
+        if (!restoredStatus && !restoredObs) {
+          delete emp.records[targetDt];
+        } else {
+          emp.records[targetDt] = { status: restoredStatus, obs: restoredObs };
+        }
+      }
+      delete partData.abonoFaltaDate;
+      delete partData.abonoPrevStatus;
+      delete partData.abonoPrevObs;
+    }
+
     function unmarkFolgaDada(heDate, name) {
       requireAuth(() => {
         const day = appState.overtimeDays.find((d) => d.date === heDate);
         const emp = appState.employees[name];
         if (!day || !day.participants || !day.participants[name]) return;
 
-        const oldDate = day.participants[name].folgaDate;
-        day.participants[name].folgaDada = false;
-        day.participants[name].folgaDate = "";
+        const p = day.participants[name];
+        const oldDate = p.folgaDate;
+        p.folgaDada = false;
+        p.folgaDate = "";
 
         if (oldDate && emp && emp.records[oldDate] && emp.records[oldDate].status === "folga") {
           delete emp.records[oldDate];
         }
+        restoreAbonoToFalta(emp, p, oldDate);
 
         saveState();
         renderAll();
@@ -1497,6 +1561,7 @@
       if (oldDate && emp.records[oldDate] && emp.records[oldDate].status === "folga") {
         delete emp.records[oldDate];
       }
+      restoreAbonoToFalta(emp, day.participants[name], oldDate);
 
       day.participants[name].folgaDada = false;
       day.participants[name].folgaDate = "";
@@ -1529,6 +1594,7 @@
         if (!day || !day.participants || !day.participants[name]) return;
         activeEditHeFolgaContext = { heDate, name };
         const emp = appState.employees[name];
+        // Tenta achar automaticamente uma falta recente do colaborador
         const faltaDates = Object.keys((emp && emp.records) || {})
           .filter((dt) => emp.records[dt] && emp.records[dt].status === "falta")
           .sort();
@@ -1555,13 +1621,19 @@
       const emp = appState.employees[name];
       if (!day || !emp) return;
 
+      const prevRec = emp.records[faltaDate] ? { ...emp.records[faltaDate] } : null;
+      const hadFalta = prevRec && prevRec.status === "falta";
+
       day.participants[name].folgaDada = true;
       day.participants[name].folgaVendida = false;
       day.participants[name].abonoHoras = horas;
       day.participants[name].abonoObs = obsText;
+      day.participants[name].abonoFaltaDate = faltaDate;
+      day.participants[name].abonoPrevStatus = hadFalta ? "falta" : (prevRec ? prevRec.status : "falta");
+      day.participants[name].abonoPrevObs = prevRec ? (prevRec.obs || "") : "";
 
       const note = `Falta abonada com ${horas}h de H.H. (${day.title} - ${formatDateBR(heDate)})${obsText ? " • " + obsText : ""}`;
-      const prevObs = (emp.records[faltaDate] && emp.records[faltaDate].obs) || "";
+      const prevObs = (prevRec && prevRec.obs) || "";
       emp.records[faltaDate] = {
         status: "abonado_hh",
         obs: prevObs ? `${prevObs} | ${note}` : note
@@ -1593,6 +1665,7 @@
       if (dayDiff % 2 === 0) return baseTime;
       if (baseTime === "01:30") return "02:30";
       if (baseTime === "02:30") return "01:30";
+      // Caso o usuário use outro horário customizado, alterna +1h / -1h mantendo padrão
       const [hh, mm] = baseTime.split(":").map((x) => parseInt(x, 10));
       if (isNaN(hh) || isNaN(mm)) return baseTime;
       const nextH = hh === 1 ? 2 : hh === 2 ? 1 : (hh + 1) % 24;
@@ -1601,9 +1674,11 @@
 
     function getEffectiveDinnerInfo(dateIso, name) {
       const sched = appState.dinnerSchedule || {};
+      // 1) Se há registro manual exato naquela data
       if (sched[dateIso] && sched[dateIso][name]) {
         return { time: sched[dateIso][name], isAuto: false, anchorDate: dateIso };
       }
+      // 2) Procura a data manual mais recente anterior a dateIso para intercalar dia sim / dia não
       const prevDates = Object.keys(sched)
         .filter((dt) => dt < dateIso && sched[dt] && sched[dt][name])
         .sort();
@@ -1733,6 +1808,7 @@
       requireAuth(() => {
         if (!appState.dinnerSchedule) appState.dinnerSchedule = {};
         const firstDate = dates[0];
+        // Limpa overrides intermediários no período para que o ciclo intercale limpo a partir do 1º dia
         dates.forEach((dt) => {
           if (!appState.dinnerSchedule[dt]) return;
           names.forEach((n) => delete appState.dinnerSchedule[dt][n]);
@@ -1785,17 +1861,18 @@
     /* 6. CADASTRO */
     function renderCadastroTable(names) {
       document.getElementById("cadastroTbody").innerHTML = names.map((name) => {
-        const emp = appState.employees[name], tel = (emp.telefone || "").trim(), end = (emp.endereco || "").trim();
-        return `<tr><td class="sticky-col-name">${escapeHtml(name)}</td><td><select class="control-select" style="min-width:165px;" onchange="handleSetorChange(this, '${escapeAttr(name)}')"><option value="">— Selecionar Setor —</option>${SETORES_OPCOES.map((s) => `<option value="${s}" ${emp.setor === s ? "selected" : ""}>${s}</option>`).join("")}</select></td><td><span class="editable-chip ${tel ? "" : "empty"}" onclick="openFieldModal('${escapeAttr(name)}', 'telefone', 'Telefone')"><span>${tel ? escapeHtml(tel) : "Adicionar telefone..."}</span><span>✏️</span></span></td><td><span class="editable-chip ${end ? "" : "empty"}" onclick="openFieldModal('${escapeAttr(name)}', 'endereco', 'Endereço')"><span>${end ? escapeHtml(end) : "Adicionar endereço..."}</span><span>✏️</span></span></td><td style="text-align:right;"><button type="button" class="btn btn-danger" onclick="deleteEmployee('${escapeAttr(name)}')">🗑️ Excluir</button></td></tr>`;
+        const emp = appState.employees[name], tel = (emp.telefone || "").trim(), end = (emp.endereco || "").trim(), folga = (emp.folgaSemanal || "").trim();
+        return `<tr><td class="sticky-col-name">${escapeHtml(name)}</td><td><select class="control-select" style="min-width:165px;" onchange="handleSetorChange(this, '${escapeAttr(name)}')"><option value="">— Selecionar Setor —</option>${SETORES_OPCOES.map((s) => `<option value="${s}" ${emp.setor === s ? "selected" : ""}>${s}</option>`).join("")}</select></td><td><select class="control-select" style="min-width:170px;" onchange="handleFolgaSemanalChange(this, '${escapeAttr(name)}')"><option value="">— Selecionar Folga —</option>${FOLGA_SEMANAL_OPCOES.map((f) => `<option value="${f.value}" ${folga === f.value ? "selected" : ""}>${f.label}</option>`).join("")}</select></td><td><span class="editable-chip ${tel ? "" : "empty"}" onclick="openFieldModal('${escapeAttr(name)}', 'telefone', 'Telefone')"><span>${tel ? escapeHtml(tel) : "Adicionar telefone..."}</span><span>✏️</span></span></td><td><span class="editable-chip ${end ? "" : "empty"}" onclick="openFieldModal('${escapeAttr(name)}', 'endereco', 'Endereço')"><span>${end ? escapeHtml(end) : "Adicionar endereço..."}</span><span>✏️</span></span></td><td style="text-align:right;"><button type="button" class="btn btn-danger" onclick="deleteEmployee('${escapeAttr(name)}')">🗑️ Excluir</button></td></tr>`;
       }).join("");
     }
     function handleSetorChange(selectEl, name) { const ns = selectEl.value; selectEl.value = appState.employees[name].setor || ""; requireAuth(() => { appState.employees[name].setor = ns; saveState(); renderAll(); }); }
-    function openAddEmployeeModal() { requireAuth(() => { document.getElementById("newEmpNameInput").value = ""; document.getElementById("newEmpSetorSelect").value = ""; document.getElementById("newEmpTelInput").value = ""; document.getElementById("newEmpEndInput").value = ""; document.getElementById("addEmployeeModal").classList.add("open"); }); }
+    function handleFolgaSemanalChange(selectEl, name) { const nf = selectEl.value; selectEl.value = appState.employees[name].folgaSemanal || ""; requireAuth(() => { appState.employees[name].folgaSemanal = nf; saveState(); renderAll(); }); }
+    function openAddEmployeeModal() { requireAuth(() => { document.getElementById("newEmpNameInput").value = ""; document.getElementById("newEmpSetorSelect").value = ""; document.getElementById("newEmpFolgaSelect").value = ""; document.getElementById("newEmpTelInput").value = ""; document.getElementById("newEmpEndInput").value = ""; document.getElementById("addEmployeeModal").classList.add("open"); }); }
     function confirmAddEmployee() {
       const f = cleanName(document.getElementById("newEmpNameInput").value);
       if (!f) { alert("Informe o nome."); return; }
       if (appState.employees[f]) { alert("Já cadastrado."); return; }
-      appState.employees[f] = { setor: document.getElementById("newEmpSetorSelect").value, telefone: document.getElementById("newEmpTelInput").value.trim(), endereco: document.getElementById("newEmpEndInput").value.trim(), trainGv: false, trainRework: false, trainHotmelt: false, records: {}, ranges: [] };
+      appState.employees[f] = { setor: document.getElementById("newEmpSetorSelect").value, folgaSemanal: document.getElementById("newEmpFolgaSelect").value, telefone: document.getElementById("newEmpTelInput").value.trim(), endereco: document.getElementById("newEmpEndInput").value.trim(), trainGv: false, trainRework: false, trainHotmelt: false, records: {}, ranges: [] };
       saveState(); closeModal("addEmployeeModal"); renderAll();
     }
     function deleteEmployee(name) { requireAuth(() => { if (!confirm(`Excluir "${name}"?`)) return; delete appState.employees[name]; (appState.overtimeDays || []).forEach((d) => { if (d.participants) delete d.participants[name]; }); if (appState.dinnerSchedule) Object.keys(appState.dinnerSchedule).forEach((dt) => delete appState.dinnerSchedule[dt][name]); saveState(); renderAll(); }); }
@@ -1846,7 +1923,7 @@
 
       const items = [];
       names.forEach((n) => dates.forEach((dt) => { const eff = getEffectiveDayData(n, dt); if ((eff.obs || "").trim()) items.push({ name: n, date: dt, status: eff.status, obs: eff.obs.trim() }); }));
-      const stMap = { presente: "Presente", falta: "Falta", atestado: "Atestado", folga: "Folga", ferias: "Férias", afastamento: "Afastamento" };
+      const stMap = { presente: "Presente", falta: "Falta", abonado_hh: "Abonado (H.H.)", descanso_remunerado: "Descanso Remunerado", atestado: "Atestado", folga: "Folga", ferias: "Férias", afastamento: "Afastamento" };
       document.getElementById("obsListContainer").innerHTML = !items.length ? `<div class="empty-state">Nenhuma observação (★) registrada nas datas filtradas.</div>` : items.map((i) => `<div class="obs-card"><div><div style="display:flex; justify-content:space-between; gap:8px;"><strong>★ ${escapeHtml(i.name)}</strong><span style="font-size:11.5px; font-weight:700; color:#475569;">${formatDateBR(i.date)}</span></div><div style="margin-top:4px;">${i.status ? `<span class="badge badge-${i.status}">${stMap[i.status] || i.status}</span>` : `<span class="badge badge-afastamento">Sem status</span>`}</div><div style="margin-top:8px; font-size:13px;">${escapeHtml(i.obs)}</div></div><div style="display:flex; justify-content:flex-end;"><button class="btn" onclick="openObsModal('${escapeAttr(i.name)}', '${i.date}')">✏️ Editar Observação</button></div></div>`).join("");
     }
 
@@ -1857,7 +1934,7 @@
       const c = { presente: 0, falta: 0, atestado: 0, folga: 0, ferias: 0, afastamento: 0 };
       names.forEach((n) => dates.forEach((dt) => { const eff = getEffectiveDayData(n, dt); if (eff.status && c[eff.status] !== undefined) c[eff.status]++; }));
       document.getElementById("printMiniKpis").innerHTML = `<div class="print-mini-box"><strong>${c.presente}</strong><span>Presentes</span></div><div class="print-mini-box"><strong>${c.falta}</strong><span>Faltas</span></div><div class="print-mini-box"><strong>${c.atestado}</strong><span>Atestados</span></div><div class="print-mini-box"><strong>${c.folga}</strong><span>Folgas</span></div><div class="print-mini-box"><strong>${c.ferias}</strong><span>Férias</span></div><div class="print-mini-box"><strong>${c.afastamento}</strong><span>Afastamentos</span></div>`;
-      const stMap = { presente: "Presente", falta: "Falta", atestado: "Atestado", folga: "Folga", ferias: "Férias", afastamento: "Afastamento" };
+      const stMap = { presente: "Presente", falta: "Falta", abonado_hh: "Abonado (H.H.)", descanso_remunerado: "Descanso Remunerado", atestado: "Atestado", folga: "Folga", ferias: "Férias", afastamento: "Afastamento" };
       document.getElementById("printThead").innerHTML = `<tr><th class="sticky-col-name">Colaborador (${names.length})</th><th>Setor</th>${dates.map((dt) => `<th>${formatDateBR(dt)}</th>`).join("")}</tr>`;
       document.getElementById("printTbody").innerHTML = names.map((n) => `<tr><td class="sticky-col-name">${escapeHtml(n)}</td><td>${escapeHtml(appState.employees[n].setor || "—")}</td>${dates.map((dt) => { const eff = getEffectiveDayData(n, dt); const jHr = getDinnerTime(dt, n); return `<td>${eff.status ? `<span class="badge badge-${eff.status}">${stMap[eff.status]}</span>` : `<span style="color:#94a3b8;">—</span>`}${jHr ? `<div style="font-size:10.5px; color:#1d4ed8; font-weight:700; margin-top:2px;">🍽️ Janta: ${escapeHtml(jHr)}</div>` : ""}${eff.fromRange ? `<div style="font-size:10px; color:#6d28d9; margin-top:2px;">Até ${formatDateBR(eff.fromRange.endDate)}</div>` : ""}${(eff.obs || "").trim() ? `<div style="font-size:11px; color:#92400e; margin-top:3px; white-space:normal; max-width:210px;">★ ${escapeHtml(eff.obs.trim())}</div>` : ""}</td>`; }).join("")}</tr>`).join("");
     }
