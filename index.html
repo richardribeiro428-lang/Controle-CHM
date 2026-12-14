@@ -196,14 +196,14 @@
           <div class="brand-caption">Controle de Equipe &amp; Presença</div>
         </div>
         <nav class="nav-list">
-          <button class="nav-btn active" data-tab="visao-geral" onclick="switchTab('visao-geral')"><span class="nav-btn-left">📊 Visão Geral</span></button>
-          <button class="nav-btn" data-tab="chamada" onclick="switchTab('chamada')"><span class="nav-btn-left">📋 Chamada</span></button>
-          <button class="nav-btn" data-tab="hora-extra" onclick="switchTab('hora-extra')"><span class="nav-btn-left">⏱️ Hora Extra</span><span class="nav-badge" id="badgeFolgaPendente" style="display:none;">0</span></button>
-          <button class="nav-btn" data-tab="janta" onclick="switchTab('janta')"><span class="nav-btn-left">🍽️ Janta</span></button>
-          <button class="nav-btn" data-tab="treinamento" onclick="switchTab('treinamento')"><span class="nav-btn-left">🎓 Treinamento</span></button>
-          <button class="nav-btn" data-tab="cadastro" onclick="switchTab('cadastro')"><span class="nav-btn-left">👥 Cadastro</span></button>
-          <button class="nav-btn" data-tab="observacoes" onclick="switchTab('observacoes')"><span class="nav-btn-left">★ Observações</span></button>
-          <button class="nav-btn" data-tab="print" onclick="switchTab('print')"><span class="nav-btn-left">📸 Print</span></button>
+          <button type="button" class="nav-btn active" data-tab="visao-geral" onclick="switchTab('visao-geral')"><span class="nav-btn-left">📊 Visão Geral</span></button>
+          <button type="button" class="nav-btn" data-tab="chamada" onclick="switchTab('chamada')"><span class="nav-btn-left">📋 Chamada</span></button>
+          <button type="button" class="nav-btn" data-tab="hora-extra" onclick="switchTab('hora-extra')"><span class="nav-btn-left">⏱️ Hora Extra</span><span class="nav-badge" id="badgeFolgaPendente" style="display:none;">0</span></button>
+          <button type="button" class="nav-btn" data-tab="janta" onclick="switchTab('janta')"><span class="nav-btn-left">🍽️ Janta</span></button>
+          <button type="button" class="nav-btn" data-tab="treinamento" onclick="switchTab('treinamento')"><span class="nav-btn-left">🎓 Treinamento</span></button>
+          <button type="button" class="nav-btn" data-tab="cadastro" onclick="switchTab('cadastro')"><span class="nav-btn-left">👥 Cadastro</span></button>
+          <button type="button" class="nav-btn" data-tab="observacoes" onclick="switchTab('observacoes')"><span class="nav-btn-left">★ Observações</span></button>
+          <button type="button" class="nav-btn" data-tab="print" onclick="switchTab('print')"><span class="nav-btn-left">📸 Print</span></button>
         </nav>
       </div>
       <div class="sidebar-footer">Uso Local no Computador<br />Excel/dados_chamada_t3.xlsx<br />Data Base: <strong id="footerTodayLabel" style="color:#cbd5e1;"></strong></div>
@@ -215,14 +215,15 @@
           <span class="filter-label">📅 DATA:</span>
           <label class="date-field">De: <input type="date" id="filterStartDate" onchange="onDateFilterChange()" /></label>
           <label class="date-field">Até: <input type="date" id="filterEndDate" onchange="onDateFilterChange()" /></label>
-          <button class="btn" onclick="setQuickFilter('today')">Hoje</button>
-          <button class="btn" onclick="setQuickFilter('dec2026')">Dez/2026</button>
+          <button type="button" class="btn" onclick="setQuickFilter('today')">Hoje</button>
+          <button type="button" class="btn" onclick="setQuickFilter('dec2026')">Dez/2026</button>
+          <button type="button" class="btn" onclick="setQuickFilter('all')">Histórico Completo</button>
         </div>
         <div class="topbar-right">
           <input type="file" id="excelFileInput" accept=".xlsx,.xls" style="display:none;" onchange="handleExcelFileImport(event)" />
-          <button class="btn btn-navy" onclick="document.getElementById('excelFileInput').click()" title="Importar planilha Excel/dados_chamada_t3.xlsx do seu computador">📂 Carregar Excel</button>
-          <button class="btn btn-green" onclick="downloadExcelFile()" title="Salvar cópia atualizada na planilha Excel">💾 Salvar Excel (.xlsx)</button>
-          <button class="lock-pill" id="lockStatusBtn" onclick="toggleSessionLock()">🔒 Edição Bloqueada (Senha)</button>
+          <button type="button" class="btn btn-navy" onclick="document.getElementById('excelFileInput').click()" title="Importar planilha Excel/dados_chamada_t3.xlsx do seu computador">📂 Carregar Excel</button>
+          <button type="button" class="btn btn-green" onclick="downloadExcelFile()" title="Salvar cópia atualizada na planilha Excel">💾 Salvar Excel (.xlsx)</button>
+          <button type="button" class="lock-pill" id="lockStatusBtn" onclick="toggleSessionLock()">🔒 Edição Bloqueada (Senha)</button>
           <div class="status-pill"><span class="status-dot"></span><span id="dataSyncStatusText">Salvo Localmente</span></div>
         </div>
       </header>
@@ -239,7 +240,7 @@
             <option value="Hot melt">Hot melt</option>
             <option value="Transpaleteira">Transpaleteira</option>
           </select>
-          <button class="btn" onclick="clearPeopleFilters()">Limpar Filtros</button>
+          <button type="button" class="btn" onclick="clearPeopleFilters()">Limpar Filtros</button>
         </div>
         <div style="font-size:12px; color:#64748b;" id="filteredCountLabel">Exibindo 28 de 28 colaboradores</div>
       </div>
@@ -303,7 +304,7 @@
                   <option value="afastamento">Afastamento</option>
                   <option value="sem_registro">Sem Registro (— Selecionar —)</option>
                 </select>
-                <button class="btn" onclick="clearChamadaStatusFilter()">Limpar Status</button>
+                <button type="button" class="btn" onclick="clearChamadaStatusFilter()">Limpar Status</button>
               </div>
             </div>
             <div class="table-scroll"><table id="chamadaTable"><thead id="chamadaThead"></thead><tbody id="chamadaTbody"></tbody></table></div>
@@ -312,7 +313,7 @@
 
         <!-- 3. HORA EXTRA -->
         <section class="tab-section" id="tab-hora-extra">
-          <div class="card"><div class="card-header"><div><div class="card-title">⏱️ Controle de Hora Extra</div><div class="card-subtitle">Mostra automaticamente se o colaborador está de Férias ou Atestado na data • Clique em <strong>✓ Finalizar</strong> para minimizar o dia</div></div><button class="btn btn-primary" onclick="openOvertimeDayModal()">+ Cadastrar Dia de Hora Extra</button></div><div id="finalizedHeContainer"></div><div id="overtimeTableWrapper"></div></div>
+          <div class="card"><div class="card-header"><div><div class="card-title">⏱️ Controle de Hora Extra</div><div class="card-subtitle">Mostra automaticamente se o colaborador está de Férias ou Atestado na data • Clique em <strong>✓ Finalizar</strong> para minimizar o dia</div></div><button type="button" class="btn btn-primary" onclick="openOvertimeDayModal()">+ Cadastrar Dia de Hora Extra</button></div><div id="finalizedHeContainer"></div><div id="overtimeTableWrapper"></div></div>
         </section>
 
         <!-- 4. JANTA -->
@@ -325,8 +326,8 @@
               </div>
               <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
                 <input type="time" id="bulkJantaTimeInput" class="time-input" value="01:30" />
-                <button class="btn btn-navy" onclick="applyBulkJantaTime()">⚡ Definir 1º Dia (Início do Ciclo)</button>
-                <button class="btn btn-danger" onclick="clearBulkJantaTime()">🧹 Limpar Horários nos Filtrados</button>
+                <button type="button" class="btn btn-navy" onclick="applyBulkJantaTime()">⚡ Definir 1º Dia (Início do Ciclo)</button>
+                <button type="button" class="btn btn-danger" onclick="clearBulkJantaTime()">🧹 Limpar Horários nos Filtrados</button>
               </div>
             </div>
             <div class="table-scroll">
@@ -350,7 +351,7 @@
 
         <!-- 6. CADASTRO -->
         <section class="tab-section" id="tab-cadastro">
-          <div class="card"><div class="card-header"><div><div class="card-title">Cadastro da Equipe</div><div class="card-subtitle">Selecione o Setor, edite Telefone/Endereço ou adicione/exclua colaboradores no canto direito</div></div><button class="btn btn-primary" onclick="openAddEmployeeModal()">+ Adicionar Colaborador</button></div><div class="table-scroll"><table><thead><tr><th class="sticky-col-name">Colaborador</th><th>Setor</th><th>Folga Semanal</th><th>Telefone</th><th>Endereço</th><th style="text-align:right;">Ações</th></tr></thead><tbody id="cadastroTbody"></tbody></table></div></div>
+          <div class="card"><div class="card-header"><div><div class="card-title">Cadastro da Equipe</div><div class="card-subtitle">Selecione o Setor, edite Telefone/Endereço ou adicione/exclua colaboradores no canto direito</div></div><button type="button" class="btn btn-primary" onclick="openAddEmployeeModal()">+ Adicionar Colaborador</button></div><div class="table-scroll"><table><thead><tr><th class="sticky-col-name">Colaborador</th><th>Setor</th><th>Folga Semanal</th><th>Telefone</th><th>Endereço</th><th style="text-align:right;">Ações</th></tr></thead><tbody id="cadastroTbody"></tbody></table></div></div>
         </section>
 
         <!-- 7. OBSERVAÇÕES -->
@@ -388,7 +389,7 @@
 
         <!-- 8. PRINT -->
         <section class="tab-section" id="tab-print">
-          <div class="card no-print" style="padding: 12px 18px;"><div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;"><div><strong>Modo Compartilhamento / Print</strong></div><div style="display:flex; gap:8px;"><button class="btn btn-navy" id="btnToggleFullscreenPrint" onclick="togglePrintFullscreen()">🖥️ Modo Tela Cheia para Print</button><button class="btn btn-primary" onclick="window.print()">🖨️ Imprimir / Salvar PDF</button></div></div></div>
+          <div class="card no-print" style="padding: 12px 18px;"><div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;"><div><strong>Modo Compartilhamento / Print</strong></div><div style="display:flex; gap:8px;"><button type="button" class="btn btn-navy" id="btnToggleFullscreenPrint" onclick="togglePrintFullscreen()">🖥️ Modo Tela Cheia para Print</button><button type="button" class="btn btn-primary" onclick="window.print()">🖨️ Imprimir / Salvar PDF</button></div></div></div>
           <div class="print-sheet" id="printSheetArea"><div class="print-header-banner"><div><div style="font-size:18px; font-weight:800;">CHAMADA T3 — Relatório de Presença e Observações</div><div style="font-size:12px; color:#cbd5e1; margin-top:2px;" id="printPeriodLabel"></div></div><div style="text-align:right; font-size:11.5px; color:#cbd5e1;" id="printGeneratedAt"></div></div><div class="print-mini-kpis" id="printMiniKpis"></div><div class="table-scroll"><table><thead id="printThead"></thead><tbody id="printTbody"></tbody></table></div></div>
         </section>
       </main>
@@ -396,7 +397,7 @@
   </div>
 
   <!-- MODAL SENHA -->
-  <div class="modal-backdrop" id="passwordModal"><div class="modal-box"><div class="modal-title">🔒 Autorização Necessária</div><div class="modal-desc">Digite a senha para liberar modificações no CHAMADA T3:</div><div class="form-group"><label for="passwordInput">Senha de Acesso</label><input type="password" id="passwordInput" class="control-input" placeholder="Digite a senha..." onkeydown="if(event.key==='Enter') confirmPasswordModal()" /></div><div id="passwordErrorMsg" style="color:#e11d48; font-size:12px; font-weight:600; display:none;">Senha incorreta. Tente novamente.</div><div class="modal-actions"><button class="btn" onclick="closeModal('passwordModal')">Cancelar</button><button class="btn btn-primary" onclick="confirmPasswordModal()">Confirmar Senha</button></div></div></div>
+  <div class="modal-backdrop" id="passwordModal"><div class="modal-box"><div class="modal-title">🔒 Autorização Necessária</div><div class="modal-desc">Digite a senha para liberar modificações no CHAMADA T3:</div><div class="form-group"><label for="passwordInput">Senha de Acesso</label><input type="password" id="passwordInput" class="control-input" placeholder="Digite a senha..." onkeydown="if(event.key==='Enter') confirmPasswordModal()" /></div><div id="passwordErrorMsg" style="color:#e11d48; font-size:12px; font-weight:600; display:none;">Senha incorreta. Tente novamente.</div><div class="modal-actions"><button type="button" class="btn" onclick="closeModal('passwordModal')">Cancelar</button><button type="button" class="btn btn-primary" onclick="confirmPasswordModal()">Confirmar Senha</button></div></div></div>
 
   <!-- MODAL DATA DA FOLGA CONCEDIDA (H.E.) -->
   <div class="modal-backdrop" id="grantFolgaModal">
@@ -412,8 +413,8 @@
         Ao confirmar, o status <strong>Folga</strong> será lançado automaticamente na <strong>Chamada</strong> nesta data (com observação referente à Hora Extra).
       </div>
       <div class="modal-actions">
-        <button class="btn" onclick="closeModal('grantFolgaModal')">Cancelar</button>
-        <button class="btn btn-green" onclick="confirmGrantFolgaModal()">✓ Confirmar Folga na Chamada</button>
+        <button type="button" class="btn" onclick="closeModal('grantFolgaModal')">Cancelar</button>
+        <button type="button" class="btn btn-green" onclick="confirmGrantFolgaModal()">✓ Confirmar Folga na Chamada</button>
       </div>
     </div>
   </div>
@@ -431,9 +432,9 @@
         Esta folga <strong>não</strong> será lançada como folga na Chamada e ficará registrada na seção <strong>💰 Folgas Vendidas</strong> da aba Observações.
       </div>
       <div class="modal-actions">
-        <button class="btn btn-danger" id="btnCancelSoldFolga" style="display:none;" onclick="cancelSoldFolgaModal()">Desfazer Venda</button>
-        <button class="btn" onclick="closeModal('sellFolgaModal')">Cancelar</button>
-        <button class="btn btn-primary" onclick="confirmSellFolgaModal()">💰 Confirmar Venda de Folga</button>
+        <button type="button" class="btn btn-danger" id="btnCancelSoldFolga" style="display:none;" onclick="cancelSoldFolgaModal()">Desfazer Venda</button>
+        <button type="button" class="btn" onclick="closeModal('sellFolgaModal')">Cancelar</button>
+        <button type="button" class="btn btn-primary" onclick="confirmSellFolgaModal()">💰 Confirmar Venda de Folga</button>
       </div>
     </div>
   </div>
@@ -456,32 +457,45 @@
         <textarea id="editHeAbonoObsInput" placeholder="Ex.: Falta do dia abonada com H.H. realizada..."></textarea>
       </div>
       <div class="modal-actions">
-        <button class="btn" onclick="closeModal('editHeFolgaModal')">Cancelar</button>
-        <button class="btn btn-navy" onclick="confirmAbonarFaltaComHH()">⏱️ Abonar Falta com H.H.</button>
+        <button type="button" class="btn" onclick="closeModal('editHeFolgaModal')">Cancelar</button>
+        <button type="button" class="btn btn-navy" onclick="confirmAbonarFaltaComHH()">⏱️ Abonar Falta com H.H.</button>
       </div>
     </div>
   </div>
 
   <!-- MODAL ADICIONAR COLABORADOR -->
-  <div class="modal-backdrop" id="addEmployeeModal"><div class="modal-box"><div class="modal-title">➕ Adicionar Colaborador</div><div class="form-group"><label for="newEmpNameInput">Nome Completo</label><input type="text" id="newEmpNameInput" class="control-input" /></div><div class="form-group"><label for="newEmpSetorSelect">Setor</label><select id="newEmpSetorSelect" class="control-select"><option value="">— Selecionar Setor —</option><option value="Rework">Rework</option><option value="Adm">Adm</option><option value="GV">GV</option><option value="Hot melt">Hot melt</option><option value="Transpaleteira">Transpaleteira</option></select></div><div class="form-group"><label for="newEmpFolgaSelect">Folga Semanal (2 folgas/semana)</label><select id="newEmpFolgaSelect" class="control-select"><option value="">— Selecionar Folga —</option><option value="sexta_sabado">Sexta e Sábado</option><option value="sabado_domingo">Sábado e Domingo</option></select></div><div class="form-group"><label for="newEmpTelInput">Telefone</label><input type="text" id="newEmpTelInput" class="control-input" /></div><div class="form-group"><label for="newEmpEndInput">Endereço</label><input type="text" id="newEmpEndInput" class="control-input" /></div><div class="modal-actions"><button class="btn" onclick="closeModal('addEmployeeModal')">Cancelar</button><button class="btn btn-primary" onclick="confirmAddEmployee()">Adicionar</button></div></div></div>
+  <div class="modal-backdrop" id="addEmployeeModal"><div class="modal-box"><div class="modal-title">➕ Adicionar Colaborador</div><div class="form-group"><label for="newEmpNameInput">Nome Completo</label><input type="text" id="newEmpNameInput" class="control-input" /></div><div class="form-group"><label for="newEmpSetorSelect">Setor</label><select id="newEmpSetorSelect" class="control-select"><option value="">— Selecionar Setor —</option><option value="Rework">Rework</option><option value="Adm">Adm</option><option value="GV">GV</option><option value="Hot melt">Hot melt</option><option value="Transpaleteira">Transpaleteira</option></select></div><div class="form-group"><label for="newEmpFolgaSelect">Folga Semanal (2 folgas/semana)</label><select id="newEmpFolgaSelect" class="control-select"><option value="">— Selecionar Folga —</option><option value="sexta_sabado">Sexta e Sábado</option><option value="sabado_domingo">Sábado e Domingo</option></select></div><div class="form-group"><label for="newEmpTelInput">Telefone</label><input type="text" id="newEmpTelInput" class="control-input" /></div><div class="form-group"><label for="newEmpEndInput">Endereço</label><input type="text" id="newEmpEndInput" class="control-input" /></div><div class="modal-actions"><button type="button" class="btn" onclick="closeModal('addEmployeeModal')">Cancelar</button><button type="button" class="btn btn-primary" onclick="confirmAddEmployee()">Adicionar</button></div></div></div>
 
   <!-- MODAL EDITAR CAMPO -->
-  <div class="modal-backdrop" id="fieldModal"><div class="modal-box"><div class="modal-title" id="fieldModalTitle">Editar Campo</div><div class="modal-desc" id="fieldModalDesc"></div><div class="form-group"><label id="fieldModalLabel">Valor</label><input type="text" id="fieldModalInput" class="control-input" onkeydown="if(event.key==='Enter') saveFieldModal()" /></div><div class="modal-actions"><button class="btn" onclick="closeModal('fieldModal')">Cancelar</button><button class="btn btn-primary" onclick="saveFieldModal()">Salvar</button></div></div></div>
+  <div class="modal-backdrop" id="fieldModal"><div class="modal-box"><div class="modal-title" id="fieldModalTitle">Editar Campo</div><div class="modal-desc" id="fieldModalDesc"></div><div class="form-group"><label id="fieldModalLabel">Valor</label><input type="text" id="fieldModalInput" class="control-input" onkeydown="if(event.key==='Enter') saveFieldModal()" /></div><div class="modal-actions"><button type="button" class="btn" onclick="closeModal('fieldModal')">Cancelar</button><button type="button" class="btn btn-primary" onclick="saveFieldModal()">Salvar</button></div></div></div>
 
   <!-- MODAL OBSERVAÇÃO -->
-  <div class="modal-backdrop" id="obsModal"><div class="modal-box"><div class="modal-title">★ Observação do Dia</div><div class="modal-desc" id="obsModalDesc"></div><div class="form-group"><label for="obsModalTextarea">Observação (deixe em branco para remover)</label><textarea id="obsModalTextarea"></textarea></div><div class="modal-actions"><button class="btn" onclick="closeModal('obsModal')">Cancelar</button><button class="btn btn-primary" onclick="saveObsModal()">Salvar Observação</button></div></div></div>
+  <div class="modal-backdrop" id="obsModal"><div class="modal-box"><div class="modal-title">★ Observação do Dia</div><div class="modal-desc" id="obsModalDesc"></div><div class="form-group"><label for="obsModalTextarea">Observação (deixe em branco para remover)</label><textarea id="obsModalTextarea"></textarea></div><div class="modal-actions"><button type="button" class="btn" onclick="closeModal('obsModal')">Cancelar</button><button type="button" class="btn btn-primary" onclick="saveObsModal()">Salvar Observação</button></div></div></div>
 
   <!-- MODAL PERÍODO -->
-  <div class="modal-backdrop" id="rangeModal"><div class="modal-box"><div class="modal-title">📅 Período de Ausência Prolongada</div><div class="modal-desc" id="rangeModalDesc"></div><div class="form-group"><label for="rangeEndDateInput">Data Final (até quando vai ficar):</label><input type="date" id="rangeEndDateInput" class="control-input" /></div><div class="modal-actions"><button class="btn" id="btnRemoveRange" style="color:#e11d48; border-color:#fda4af;" onclick="removeRangeLock()">Remover Trava</button><button class="btn" onclick="closeModal('rangeModal')">Cancelar</button><button class="btn btn-primary" onclick="saveRangeModal()">Salvar Período</button></div></div></div>
+  <div class="modal-backdrop" id="rangeModal"><div class="modal-box"><div class="modal-title">📅 Período de Ausência Prolongada</div><div class="modal-desc" id="rangeModalDesc"></div><div class="form-group"><label for="rangeEndDateInput">Data Final (até quando vai ficar):</label><input type="date" id="rangeEndDateInput" class="control-input" /></div><div class="modal-actions"><button type="button" class="btn" id="btnRemoveRange" style="color:#e11d48; border-color:#fda4af;" onclick="removeRangeLock()">Remover Trava</button><button type="button" class="btn" onclick="closeModal('rangeModal')">Cancelar</button><button type="button" class="btn btn-primary" onclick="saveRangeModal()">Salvar Período</button></div></div></div>
 
   <!-- MODAL DIA HORA EXTRA -->
-  <div class="modal-backdrop" id="heDayModal"><div class="modal-box"><div class="modal-title" id="heDayModalTitle">⏱️ Configurar Dia de Hora Extra</div><div class="form-group"><label for="heDateInput">Data da Hora Extra</label><input type="date" id="heDateInput" class="control-input" /></div><div class="form-group"><label for="heTitleInput">Título do Dia</label><input type="text" id="heTitleInput" class="control-input" /></div><div class="form-group"><label for="heGrantsOffSelect">Gera direito a folga referente à hora extra?</label><select id="heGrantsOffSelect" class="control-select"><option value="sim">Sim — Tem direito a folga após realizar</option><option value="nao">Não — Sem direito a folga</option></select></div><div class="form-group"><label for="heObsInput">Observação da Hora Extra</label><textarea id="heObsInput"></textarea></div><div class="modal-actions"><button class="btn" id="btnDeleteHeDay" style="color:#e11d48; border-color:#fda4af; display:none;" onclick="deleteHeDay()">Excluir Dia</button><button class="btn" onclick="closeModal('heDayModal')">Cancelar</button><button class="btn btn-primary" onclick="saveHeDayModal()">Salvar Hora Extra</button></div></div></div>
+  <div class="modal-backdrop" id="heDayModal"><div class="modal-box"><div class="modal-title" id="heDayModalTitle">⏱️ Configurar Dia de Hora Extra</div><div class="form-group"><label for="heDateInput">Data da Hora Extra</label><input type="date" id="heDateInput" class="control-input" /></div><div class="form-group"><label for="heTitleInput">Título do Dia</label><input type="text" id="heTitleInput" class="control-input" /></div><div class="form-group"><label for="heGrantsOffSelect">Gera direito a folga referente à hora extra?</label><select id="heGrantsOffSelect" class="control-select"><option value="sim">Sim — Tem direito a folga após realizar</option><option value="nao">Não — Sem direito a folga</option></select></div><div class="form-group"><label for="heObsInput">Observação da Hora Extra</label><textarea id="heObsInput"></textarea></div><div class="modal-actions"><button type="button" class="btn" id="btnDeleteHeDay" style="color:#e11d48; border-color:#fda4af; display:none;" onclick="deleteHeDay()">Excluir Dia</button><button type="button" class="btn" onclick="closeModal('heDayModal')">Cancelar</button><button type="button" class="btn btn-primary" onclick="saveHeDayModal()">Salvar Hora Extra</button></div></div></div>
 
   <!-- MODAL VISUALIZAR DIA FINALIZADO -->
-  <div class="modal-backdrop" id="heViewModal"><div class="modal-box wide"><div class="modal-title" id="heViewModalTitle">📂 Detalhes da Hora Extra Finalizada</div><div class="modal-desc" id="heViewModalDesc"></div><div id="heViewModalBody"></div><div class="modal-actions"><button class="btn" id="btnReopenHeDay" onclick="reopenHeDayFromModal()">↩️ Reabrir na Tabela</button><button class="btn btn-primary" onclick="closeModal('heViewModal')">Fechar</button></div></div></div>
+  <div class="modal-backdrop" id="heViewModal"><div class="modal-box wide"><div class="modal-title" id="heViewModalTitle">📂 Detalhes da Hora Extra Finalizada</div><div class="modal-desc" id="heViewModalDesc"></div><div id="heViewModalBody"></div><div class="modal-actions"><button type="button" class="btn" id="btnReopenHeDay" onclick="reopenHeDayFromModal()">↩️ Reabrir na Tabela</button><button type="button" class="btn btn-primary" onclick="closeModal('heViewModal')">Fechar</button></div></div></div>
 
   <script>
     const STORAGE_KEY = "chamada_t3_local_v8";
+    const LEGACY_STORAGE_KEYS = [
+      "chamada_t3_local_v8",
+      "chamada_t3_local_v8_backup",
+      "chamada_t3_local_v7",
+      "chamada_t3_local_v6",
+      "chamada_t3_local_v5",
+      "chamada_t3_local_v4",
+      "chamada_t3_local_v3",
+      "chamada_t3_local_v2",
+      "chamada_t3_local_v1",
+      "chamada_t3_state",
+      "chamada_t3_data"
+    ];
     const SYSTEM_PASS = "21314100";
     const TODAY_ISO = "2026-12-14";
     const SETORES_OPCOES = ["Rework", "Adm", "GV", "Hot melt", "Transpaleteira"];
@@ -525,49 +539,176 @@
     let isUnlocked = false, pendingAuthCallback = null, currentTab = "visao-geral";
     let chartMesInstance = null, chartSetorInstance = null;
     let activeFieldContext = null, activeObsContext = null, activeRangeContext = null, editingHeOldDate = null, viewingHeDate = null;
-    let activeGrantFolgaContext = null, activeSellFolgaContext = null;
+    let activeGrantFolgaContext = null, activeSellFolgaContext = null, activeEditHeFolgaContext = null;
     const expandedOverviewHe = new Set(), expandedObsHe = new Set();
 
     function normalizeState(parsed) {
-      if (!parsed || typeof parsed !== "object" || !parsed.employees) return createEmptyState();
-      if (!Array.isArray(parsed.overtimeDays)) parsed.overtimeDays = [];
-      if (!parsed.dinnerSchedule || typeof parsed.dinnerSchedule !== "object") parsed.dinnerSchedule = {};
-      parsed.overtimeDays.forEach((d) => {
-        if (typeof d.finalized !== "boolean") d.finalized = false;
-        if (!d.participants) d.participants = {};
-        Object.values(d.participants).forEach((p) => {
-          p.going = Boolean(p.going);
-          p.folgaDada = Boolean(p.folgaDada);
-          p.folgaDate = p.folgaDate || "";
-          p.folgaVendida = Boolean(p.folgaVendida);
-          p.vendaObs = p.vendaObs || "";
+      const base = createEmptyState();
+      if (!parsed || typeof parsed !== "object" || !parsed.employees) return base;
+
+      Object.entries(parsed.employees).forEach(([empName, empData]) => {
+        const cleanEmpName = cleanName(empName);
+        if (!base.employees[cleanEmpName]) {
+          base.employees[cleanEmpName] = {
+            setor: "", folgaSemanal: "", telefone: "", endereco: "",
+            trainGv: false, trainRework: false, trainHotmelt: false,
+            records: {}, ranges: []
+          };
+        }
+        const target = base.employees[cleanEmpName];
+        target.setor = empData.setor || target.setor || "";
+        target.folgaSemanal = empData.folgaSemanal || target.folgaSemanal || "";
+        target.telefone = empData.telefone || target.telefone || "";
+        target.endereco = empData.endereco || target.endereco || "";
+        target.trainGv = Boolean(empData.trainGv || target.trainGv);
+        target.trainRework = Boolean(empData.trainRework || target.trainRework);
+        target.trainHotmelt = Boolean(empData.trainHotmelt || target.trainHotmelt);
+        target.records = Object.assign({}, target.records || {}, empData.records || {});
+
+        const seenRanges = new Set((target.ranges || []).map((r) => `${r.status}|${r.startDate}|${r.endDate}`));
+        (empData.ranges || []).forEach((r) => {
+          if (!r || !r.startDate || !r.endDate) return;
+          const sig = `${r.status}|${r.startDate}|${r.endDate}`;
+          if (!seenRanges.has(sig)) {
+            seenRanges.add(sig);
+            target.ranges.push(Object.assign({}, r));
+          }
         });
       });
-      Object.values(parsed.employees).forEach((emp) => {
-        if (!emp.records) emp.records = {};
-        if (!Array.isArray(emp.ranges)) emp.ranges = [];
-        emp.trainGv = Boolean(emp.trainGv);
-        emp.trainRework = Boolean(emp.trainRework);
-        emp.trainHotmelt = Boolean(emp.trainHotmelt);
-        emp.folgaSemanal = emp.folgaSemanal || "";
+
+      const heByDate = {};
+      (Array.isArray(parsed.overtimeDays) ? parsed.overtimeDays : []).forEach((d) => {
+        if (!d || !d.date) return;
+        const normParts = {};
+        Object.entries(d.participants || {}).forEach(([pName, p]) => {
+          const cName = cleanName(pName);
+          normParts[cName] = Object.assign({}, p || {}, {
+            going: Boolean(p && p.going),
+            folgaDada: Boolean(p && p.folgaDada),
+            folgaDate: (p && p.folgaDate) || "",
+            folgaVendida: Boolean(p && p.folgaVendida),
+            vendaObs: (p && p.vendaObs) || ""
+          });
+        });
+        heByDate[d.date] = Object.assign({}, d, {
+          finalized: Boolean(d.finalized),
+          participants: normParts
+        });
       });
-      return parsed;
+      base.overtimeDays = Object.values(heByDate).sort((a, b) => a.date.localeCompare(b.date));
+
+      const normDinner = {};
+      Object.entries(parsed.dinnerSchedule && typeof parsed.dinnerSchedule === "object" ? parsed.dinnerSchedule : {}).forEach(([dt, map]) => {
+        if (!map || typeof map !== "object") return;
+        normDinner[dt] = {};
+        Object.entries(map).forEach(([pName, hr]) => {
+          if (hr) normDinner[dt][cleanName(pName)] = hr;
+        });
+      });
+      base.dinnerSchedule = normDinner;
+
+      return base;
+    }
+
+    function mergeStatesPreservingData(primary, secondary) {
+      const merged = normalizeState(primary);
+      const sec = normalizeState(secondary);
+      Object.entries(sec.employees).forEach(([name, sEmp]) => {
+        if (!merged.employees[name]) merged.employees[name] = sEmp;
+        const mEmp = merged.employees[name];
+        mEmp.setor = mEmp.setor || sEmp.setor || "";
+        mEmp.folgaSemanal = mEmp.folgaSemanal || sEmp.folgaSemanal || "";
+        mEmp.telefone = mEmp.telefone || sEmp.telefone || "";
+        mEmp.endereco = mEmp.endereco || sEmp.endereco || "";
+        mEmp.trainGv = mEmp.trainGv || sEmp.trainGv;
+        mEmp.trainRework = mEmp.trainRework || sEmp.trainRework;
+        mEmp.trainHotmelt = mEmp.trainHotmelt || sEmp.trainHotmelt;
+        mEmp.records = Object.assign({}, sEmp.records || {}, mEmp.records || {});
+
+        const existingSigs = new Set((mEmp.ranges || []).map((r) => `${r.status}|${r.startDate}|${r.endDate}`));
+        (sEmp.ranges || []).forEach((r) => {
+          const sig = `${r.status}|${r.startDate}|${r.endDate}`;
+          if (!existingSigs.has(sig)) {
+            existingSigs.add(sig);
+            mEmp.ranges.push(Object.assign({}, r));
+          }
+        });
+      });
+
+      const heMap = {};
+      (sec.overtimeDays || []).forEach((d) => { heMap[d.date] = d; });
+      (merged.overtimeDays || []).forEach((d) => {
+        if (heMap[d.date]) {
+          heMap[d.date] = Object.assign({}, heMap[d.date], d, {
+            participants: Object.assign({}, heMap[d.date].participants || {}, d.participants || {})
+          });
+        } else {
+          heMap[d.date] = d;
+        }
+      });
+      merged.overtimeDays = Object.values(heMap).sort((a, b) => a.date.localeCompare(b.date));
+
+      const dSched = {};
+      Object.entries(sec.dinnerSchedule || {}).forEach(([dt, m]) => { dSched[dt] = Object.assign({}, m); });
+      Object.entries(merged.dinnerSchedule || {}).forEach(([dt, m]) => { dSched[dt] = Object.assign({}, dSched[dt] || {}, m); });
+      merged.dinnerSchedule = dSched;
+
+      return merged;
+    }
+
+    function stateHasUserData(st) {
+      if (!st || !st.employees) return false;
+      if ((st.overtimeDays || []).length > 0) return true;
+      if (Object.keys(st.dinnerSchedule || {}).length > 0) return true;
+      return Object.values(st.employees).some((e) =>
+        Boolean(e.setor || e.folgaSemanal || e.telefone || e.endereco || e.trainGv || e.trainRework || e.trainHotmelt) ||
+        Object.keys(e.records || {}).length > 0 ||
+        (e.ranges || []).length > 0
+      );
     }
 
     function loadLocalCacheState() {
+      let combined = createEmptyState();
+      let foundAny = false;
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return normalizeState(JSON.parse(raw));
-      } catch (e) {}
-      const fresh = createEmptyState();
-      saveState(fresh);
-      return fresh;
+        const candidateKeys = new Set(LEGACY_STORAGE_KEYS);
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.toLowerCase().includes("chamada")) candidateKeys.add(k);
+        }
+        for (const k of candidateKeys) {
+          const raw = localStorage.getItem(k);
+          if (!raw) continue;
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object" && parsed.employees) {
+            combined = mergeStatesPreservingData(combined, parsed);
+            foundAny = true;
+          }
+        }
+      } catch (e) {
+        console.error("Erro ao ler cache local:", e);
+      }
+      if (!foundAny) {
+        saveState(combined);
+      } else {
+        saveState(combined);
+      }
+      return combined;
     }
 
     function saveState(stateToSave = appState) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(stateToSave));
-      const pillTxt = document.getElementById("dataSyncStatusText");
-      if (pillTxt) pillTxt.textContent = "Salvo Localmente";
+      try {
+        const serialized = JSON.stringify(stateToSave);
+        localStorage.setItem(STORAGE_KEY, serialized);
+        localStorage.setItem(STORAGE_KEY + "_backup", serialized);
+        const pillTxt = document.getElementById("dataSyncStatusText");
+        if (pillTxt) {
+          const now = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+          pillTxt.textContent = `Salvo Localmente (${now})`;
+        }
+      } catch (err) {
+        alert("Aviso: Não foi possível salvar no navegador (" + err.message + "). Use 'Salvar Excel (.xlsx)' para garantir seus dados.");
+      }
     }
 
     /* EXCEL EXPORT / IMPORT LOCAL */
@@ -612,12 +753,15 @@
               Folga_Dada: p.folgaDada ? "SIM" : "NAO",
               Data_Folga: p.folgaDate || "",
               Folga_Vendida: p.folgaVendida ? "SIM" : "NAO",
-              Obs_Venda: p.vendaObs || ""
+              Obs_Venda: p.vendaObs || "",
+              Abono_Horas: p.abonoHoras || "",
+              Abono_Obs: p.abonoObs || "",
+              Abono_Data_Falta: p.abonoFaltaDate || ""
             });
           }
         });
       });
-      if (!hePartRows.length) hePartRows.push({ Data: "", Nome: "", Vai: "", Folga_Dada: "", Data_Folga: "", Folga_Vendida: "", Obs_Venda: "" });
+      if (!hePartRows.length) hePartRows.push({ Data: "", Nome: "", Vai: "", Folga_Dada: "", Data_Folga: "", Folga_Vendida: "", Obs_Venda: "", Abono_Horas: "", Abono_Obs: "", Abono_Data_Falta: "" });
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(hePartRows), "Hora_Extra_Participantes");
 
       const jantaRows = [];
@@ -641,7 +785,7 @@
       const equipeSheet = wb.Sheets["Equipe"]; if (!equipeSheet) return null;
       const employees = {};
       XLSX.utils.sheet_to_json(equipeSheet, { defval: "" }).forEach((row) => {
-        const name = String(row.Nome || "").trim(); if (!name) return;
+        const name = cleanName(String(row.Nome || "").trim()); if (!name) return;
         employees[name] = {
           setor: String(row.Setor || "").trim(),
           folgaSemanal: String(row.Folga_Semanal || "").trim(),
@@ -657,11 +801,11 @@
       if (!Object.keys(employees).length) return null;
 
       if (wb.Sheets["Chamadas"]) XLSX.utils.sheet_to_json(wb.Sheets["Chamadas"], { defval: "" }).forEach((r) => {
-        const n = String(r.Nome || "").trim(), d = String(r.Data || "").trim();
+        const n = cleanName(String(r.Nome || "").trim()), d = String(r.Data || "").trim();
         if (n && d && employees[n]) employees[n].records[d] = { status: String(r.Status || "").trim(), obs: String(r.Observacao || "").trim() };
       });
       if (wb.Sheets["Periodos_Bloqueados"]) XLSX.utils.sheet_to_json(wb.Sheets["Periodos_Bloqueados"], { defval: "" }).forEach((r) => {
-        const n = String(r.Nome || "").trim(), s = String(r.Data_Inicio || "").trim(), e = String(r.Data_Fim || "").trim();
+        const n = cleanName(String(r.Nome || "").trim()), s = String(r.Data_Inicio || "").trim(), e = String(r.Data_Fim || "").trim();
         if (n && s && e && employees[n]) employees[n].ranges.push({ id: String(r.ID || "rng_" + Math.random().toString(36).slice(2)), status: String(r.Status || "").trim(), startDate: s, endDate: e });
       });
 
@@ -674,21 +818,24 @@
         }
       });
       if (wb.Sheets["Hora_Extra_Participantes"]) XLSX.utils.sheet_to_json(wb.Sheets["Hora_Extra_Participantes"], { defval: "" }).forEach((r) => {
-        const date = String(r.Data || "").trim(), name = String(r.Nome || "").trim();
+        const date = String(r.Data || "").trim(), name = cleanName(String(r.Nome || "").trim());
         if (date && name && dayMap[date] && employees[name]) {
           dayMap[date].participants[name] = {
             going: String(r.Vai || "").toUpperCase() === "SIM",
             folgaDada: String(r.Folga_Dada || "").toUpperCase() === "SIM",
             folgaDate: String(r.Data_Folga || "").trim(),
             folgaVendida: String(r.Folga_Vendida || "").toUpperCase() === "SIM",
-            vendaObs: String(r.Obs_Venda || "").trim()
+            vendaObs: String(r.Obs_Venda || "").trim(),
+            abonoHoras: r.Abono_Horas ? Number(r.Abono_Horas) : 0,
+            abonoObs: String(r.Abono_Obs || "").trim(),
+            abonoFaltaDate: String(r.Abono_Data_Falta || "").trim()
           };
         }
       });
 
       const dinnerSchedule = {};
       if (wb.Sheets["Janta_Horarios"]) XLSX.utils.sheet_to_json(wb.Sheets["Janta_Horarios"], { defval: "" }).forEach((r) => {
-        const dt = String(r.Data || "").trim(), name = String(r.Nome || "").trim(), hr = String(r.Horario_Janta || "").trim();
+        const dt = String(r.Data || "").trim(), name = cleanName(String(r.Nome || "").trim()), hr = String(r.Horario_Janta || "").trim();
         if (dt && name && hr && employees[name]) {
           if (!dinnerSchedule[dt]) dinnerSchedule[dt] = {};
           dinnerSchedule[dt][name] = hr;
@@ -699,12 +846,21 @@
     }
 
     function downloadExcelFile() {
+      if (typeof XLSX === "undefined") {
+        alert("Biblioteca Excel offline. Verifique a conexão com a internet para exportar .xlsx.");
+        return;
+      }
       XLSX.writeFile(buildWorkbookFromState(appState), "dados_chamada_t3.xlsx");
     }
 
     function handleExcelFileImport(event) {
       const file = event.target.files[0];
       if (!file) return;
+      if (typeof XLSX === "undefined") {
+        alert("Biblioteca Excel indisponível no momento.");
+        event.target.value = "";
+        return;
+      }
       requireAuth(() => {
         const reader = new FileReader();
         reader.onload = (e) => {
@@ -712,11 +868,11 @@
             const wb = XLSX.read(new Uint8Array(e.target.result), { type: "array" });
             const parsed = parseWorkbookToState(wb);
             if (!parsed) { alert("Arquivo Excel inválido ou sem a aba 'Equipe'."); return; }
-            appState = normalizeState(parsed);
+            appState = mergeStatesPreservingData(appState, parsed);
             saveState(appState);
             document.getElementById("dataSyncStatusText").textContent = "Excel Carregado";
             renderAll();
-            alert("Planilha Excel carregada com sucesso!");
+            alert("Planilha Excel mesclada e salva com sucesso (nenhum dado existente foi perdido)!");
           } catch (err) {
             alert("Erro ao ler o arquivo Excel: " + err.message);
           } finally {
@@ -755,11 +911,20 @@
       if (!startIso || !endIso || startIso > endIso) return [];
       const list = [], cur = new Date(startIso + "T12:00:00"), end = new Date(endIso + "T12:00:00");
       let guard = 0;
-      while (cur <= end && guard < 120) {
+      while (cur <= end && guard < 180) {
         list.push(`${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, "0")}-${String(cur.getDate()).padStart(2, "0")}`);
         cur.setDate(cur.getDate() + 1); guard++;
       }
       return list;
+    }
+    function getEarliestSavedDate() {
+      let minDate = TODAY_ISO;
+      Object.values(appState.employees || {}).forEach((emp) => {
+        Object.keys(emp.records || {}).forEach((dt) => { if (dt && dt < minDate) minDate = dt; });
+        (emp.ranges || []).forEach((r) => { if (r.startDate && r.startDate < minDate) minDate = r.startDate; });
+      });
+      (appState.overtimeDays || []).forEach((d) => { if (d.date && d.date < minDate) minDate = d.date; });
+      return minDate;
     }
     function getFilterRange() {
       let start = document.getElementById("filterStartDate").value || TODAY_ISO, end = document.getElementById("filterEndDate").value || start;
@@ -767,20 +932,26 @@
       return { start, end };
     }
     function setQuickFilter(mode) {
-      if (mode === "today") { document.getElementById("filterStartDate").value = TODAY_ISO; document.getElementById("filterEndDate").value = TODAY_ISO; }
-      else if (mode === "dec2026") { document.getElementById("filterStartDate").value = "2026-12-01"; document.getElementById("filterEndDate").value = "2026-12-31"; }
+      if (mode === "today") {
+        document.getElementById("filterStartDate").value = TODAY_ISO;
+        document.getElementById("filterEndDate").value = TODAY_ISO;
+      } else if (mode === "dec2026") {
+        document.getElementById("filterStartDate").value = "2026-12-01";
+        document.getElementById("filterEndDate").value = "2026-12-31";
+      } else if (mode === "all") {
+        document.getElementById("filterStartDate").value = getEarliestSavedDate();
+        document.getElementById("filterEndDate").value = TODAY_ISO;
+      }
       renderAll();
     }
     function onDateFilterChange() { renderAll(); }
     function isHiddenSubsequentAfastFerias(empName, dateIso) {
       const emp = appState.employees[empName];
       if (!emp) return false;
-      // Se há um range de afastamento ou férias, só aparece no 1º dia (startDate); nos dias seguintes fica oculto
       const ongoingRange = (emp.ranges || []).find(
         (r) => (r.status === "afastamento" || r.status === "ferias") && dateIso > r.startDate && dateIso <= r.endDate
       );
       if (ongoingRange) return true;
-      // Se um registro direto de afastamento/ferias foi marcado no dia anterior e não há novo registro hoje
       const direct = emp.records[dateIso];
       if (!direct || !direct.status) {
         const prevDates = Object.keys(emp.records || {}).filter((dt) => dt < dateIso).sort();
@@ -876,7 +1047,7 @@
           }
 
           if (!ausenciasPorPessoa[name]) {
-            ausenciasPorPessoa[name] = { total: 0, falta: 0, folga: 0, ferias: 0, atestado: 0, afastamento: 0 };
+            ausenciasPorPessoa[name] = { total: 0, falta: 0, folga: 0, ferias: 0, atestado: 0, afastamento: 0, descanso_remunerado: 0, abonado_hh: 0 };
           }
           ausenciasPorPessoa[name].total++;
           ausenciasPorPessoa[name][eff.status] = (ausenciasPorPessoa[name][eff.status] || 0) + 1;
@@ -907,6 +1078,7 @@
     }
 
     function renderCharts(faltasPorMes, faltasPorSetor) {
+      if (typeof Chart === "undefined") return;
       const mNames = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
       const sMonths = Object.keys(faltasPorMes).sort();
       const mLabels = sMonths.length ? sMonths.map((ym) => `${mNames[parseInt(ym.split("-")[1], 10) - 1]}/${ym.split("-")[0]}`) : ["Sem faltas no período"];
@@ -954,6 +1126,8 @@
           if (d.ferias > 0) chips.push(`<span class="badge badge-ferias">${d.ferias} Férias</span>`);
           if (d.atestado > 0) chips.push(`<span class="badge badge-atestado">${d.atestado} ${d.atestado === 1 ? "Atestado" : "Atestados"}</span>`);
           if (d.afastamento > 0) chips.push(`<span class="badge badge-afastamento">${d.afastamento} ${d.afastamento === 1 ? "Afastamento" : "Afastamentos"}</span>`);
+          if (d.descanso_remunerado > 0) chips.push(`<span class="badge badge-descanso_remunerado">${d.descanso_remunerado} Descanso Rem.</span>`);
+          if (d.abonado_hh > 0) chips.push(`<span class="badge badge-abonado_hh">${d.abonado_hh} Abonado H.H.</span>`);
 
           const barColor = d.falta > 0 ? "#e11d48" : d.atestado > 0 ? "#f59e0b" : d.ferias > 0 ? "#7c3aed" : "#2563eb";
           const pctWidth = Math.max(12, Math.round((d.total / maxVal) * 100));
@@ -997,6 +1171,8 @@
         folga: "Folga",
         ferias: "Férias",
         afastamento: "Afastamento",
+        descanso_remunerado: "Descanso Remunerado",
+        abonado_hh: "Abonado (H.H.)",
         sem_registro: "Sem Registro"
       };
 
@@ -1069,10 +1245,6 @@
       const outWithNewFolga = alreadyOutCount + 1;
       const remainingAfterFolga = Math.max(0, totalSetor - outWithNewFolga);
 
-      // Regras de alerta de desfalque:
-      // 1) Setor não informado
-      // 2) Já existe qualquer pessoa fora no setor (ex: Transpaleteira com 1 fora, ou Rework com 3 fora)
-      // 3) Restariam poucas pessoas trabalhando (<= 1 ou >= 40% do setor fora)
       const alerts = [];
       if (!setor) {
         alerts.push("Colaborador está sem setor definido no Cadastro.");
@@ -1133,41 +1305,31 @@
     }
 
     function handleStatusChange(selectEl, name, dateIso) {
-      const newStatus = selectEl.value, eff = getEffectiveDayData(name, dateIso); selectEl.value = eff.status;
+      const newStatus = selectEl.value, eff = getEffectiveDayData(name, dateIso);
+      selectEl.value = eff.status;
       if (eff.fromRange) { requireAuth(() => openRangeModal(name, dateIso, eff.fromRange.status)); return; }
       requireAuth(() => {
         if (newStatus === "folga") {
           const info = analyzeSectorStaffingOnDate(name, dateIso);
           if (info.hasAlert) {
-            const absentNames = info.othersAbsent.map((o) => `• ${o.name} (${o.statusLabel})`).join("
-");
-            const msg = `🚨 ALERTA DE DESFALQUE NO SETOR "${info.setor.toUpperCase()}" (${formatDateBR(dateIso)})
-
-` +
-              `${info.alerts.join("
-")}
-
-` +
-              `Resumo do setor com a folga de ${name}:
-` +
-              `- Total no setor: ${info.totalSetor}
-` +
-              `- Ficarão fora: ${info.outWithNewFolga}
-` +
-              `- Restam trabalhando: ${info.remainingAfterFolga}
-` +
-              (absentNames ? `
-Quem já está fora neste dia:
-${absentNames}
-` : "") +
-              `
-Deseja confirmar mesmo assim a FOLGA para ${name}?`;
+            const absentNames = info.othersAbsent.map((o) => `• ${o.name} (${o.statusLabel})`).join("\n");
+            const msg =
+              `🚨 ALERTA DE DESFALQUE NO SETOR "${info.setor.toUpperCase()}" (${formatDateBR(dateIso)})\n\n` +
+              `${info.alerts.join("\n")}\n\n` +
+              `Resumo do setor com a folga de ${name}:\n` +
+              `- Total no setor: ${info.totalSetor}\n` +
+              `- Ficarão fora: ${info.outWithNewFolga}\n` +
+              `- Restam trabalhando: ${info.remainingAfterFolga}\n` +
+              (absentNames ? `\nQuem já está fora neste dia:\n${absentNames}\n` : "") +
+              `\nDeseja confirmar mesmo assim a FOLGA para ${name}?`;
             if (!confirm(msg)) return;
           }
         }
         const emp = appState.employees[name], prevObs = (emp.records[dateIso] && emp.records[dateIso].obs) || "";
-        if (!newStatus && !prevObs) delete emp.records[dateIso]; else emp.records[dateIso] = { status: newStatus, obs: prevObs };
-        saveState(); renderAll();
+        if (!newStatus && !prevObs) delete emp.records[dateIso];
+        else emp.records[dateIso] = { status: newStatus, obs: prevObs };
+        saveState();
+        renderAll();
       });
     }
 
@@ -1231,10 +1393,10 @@ Deseja confirmar mesmo assim a FOLGA para ${name}?`;
       const finContainer = document.getElementById("finalizedHeContainer"), wrapper = document.getElementById("overtimeTableWrapper");
       const sortedDays = [...appState.overtimeDays].sort((a, b) => a.date.localeCompare(b.date));
       const finalizedDays = sortedDays.filter((d) => d.finalized), activeDays = sortedDays.filter((d) => !d.finalized);
-      finContainer.innerHTML = finalizedDays.length ? `<div class="finalized-strip"><strong style="font-size:12.5px; color:#334155;">📁 Dias de Hora Extra Finalizados (${finalizedDays.length})</strong><div class="finalized-cards">${finalizedDays.map((day) => { const g = Object.entries(day.participants || {}).filter(([, p]) => p.going).length; return `<div class="finalized-mini-card"><div><div style="display:flex; justify-content:space-between; gap:6px;"><span style="font-weight:800; color:#15803d; font-size:12px;">✅ ${formatDateBR(day.date)}</span><span class="badge ${day.grantsOff ? "badge-folga" : "badge-afastamento"}">${day.grantsOff ? "Com direito a folga" : "Sem folga"}</span></div><div style="font-weight:700; font-size:13px; margin-top:3px;">${escapeHtml(day.title)}</div><div style="font-size:11.5px; color:#64748b; margin-top:2px;">${g} ${g === 1 ? "colaborador participou" : "colaboradores participaram"}</div></div><div style="display:flex; gap:6px; justify-content:flex-end;"><button class="btn btn-primary" onclick="openViewFinalizedHeModal('${day.date}')">📂 Abrir Dados</button><button class="btn" onclick="toggleFinalizeHeDay('${day.date}')">↩️ Reabrir</button></div></div>`; }).join("")}</div></div>` : "";
+      finContainer.innerHTML = finalizedDays.length ? `<div class="finalized-strip"><strong style="font-size:12.5px; color:#334155;">📁 Dias de Hora Extra Finalizados (${finalizedDays.length})</strong><div class="finalized-cards">${finalizedDays.map((day) => { const g = Object.entries(day.participants || {}).filter(([, p]) => p.going).length; return `<div class="finalized-mini-card"><div><div style="display:flex; justify-content:space-between; gap:6px;"><span style="font-weight:800; color:#15803d; font-size:12px;">✅ ${formatDateBR(day.date)}</span><span class="badge ${day.grantsOff ? "badge-folga" : "badge-afastamento"}">${day.grantsOff ? "Com direito a folga" : "Sem folga"}</span></div><div style="font-weight:700; font-size:13px; margin-top:3px;">${escapeHtml(day.title)}</div><div style="font-size:11.5px; color:#64748b; margin-top:2px;">${g} ${g === 1 ? "colaborador participou" : "colaboradores participaram"}</div></div><div style="display:flex; gap:6px; justify-content:flex-end;"><button type="button" class="btn btn-primary" onclick="openViewFinalizedHeModal('${day.date}')">📂 Abrir Dados</button><button type="button" class="btn" onclick="toggleFinalizeHeDay('${day.date}')">↩️ Reabrir</button></div></div>`; }).join("")}</div></div>` : "";
       if (!activeDays.length) { wrapper.innerHTML = `<div class="empty-state">${finalizedDays.length ? "Todos os dias cadastrados já foram finalizados e minimizados acima." : "Nenhum dia de hora extra cadastrado ainda."}</div>`; return; }
 
-      const headerCols = activeDays.map((day) => `<th class="he-col-header"><div style="display:flex; justify-content:space-between; align-items:center; gap:4px; flex-wrap:wrap;"><span style="color:#2563eb; font-weight:800;">${formatDateBR(day.date)}</span><div style="display:inline-flex; gap:4px;"><button class="btn btn-green" style="padding:2px 7px; font-size:11px;" onclick="toggleFinalizeHeDay('${day.date}')">✓ Finalizar</button><button class="btn" style="padding:2px 6px; font-size:11px;" onclick="openOvertimeDayModal('${day.date}')">✏️</button></div></div><div class="he-col-title">${escapeHtml(day.title)}</div><div style="margin-top:4px; display:flex; flex-wrap:wrap; gap:4px;"><span class="badge ${day.grantsOff ? "badge-folga" : "badge-afastamento"}">${day.grantsOff ? "✓ Com direito a folga" : "Sem direito a folga"}</span><span class="badge ${day.date < TODAY_ISO ? "badge-presente" : "badge-atestado"}">${day.date < TODAY_ISO ? "Já passou" : "Agendado"}</span></div>${day.obs ? `<div class="he-col-obs">Obs: ${escapeHtml(day.obs)}</div>` : ""}</th>`).join("");
+      const headerCols = activeDays.map((day) => `<th class="he-col-header"><div style="display:flex; justify-content:space-between; align-items:center; gap:4px; flex-wrap:wrap;"><span style="color:#2563eb; font-weight:800;">${formatDateBR(day.date)}</span><div style="display:inline-flex; gap:4px;"><button type="button" class="btn btn-green" style="padding:2px 7px; font-size:11px;" onclick="toggleFinalizeHeDay('${day.date}')">✓ Finalizar</button><button type="button" class="btn" style="padding:2px 6px; font-size:11px;" onclick="openOvertimeDayModal('${day.date}')">✏️</button></div></div><div class="he-col-title">${escapeHtml(day.title)}</div><div style="margin-top:4px; display:flex; flex-wrap:wrap; gap:4px;"><span class="badge ${day.grantsOff ? "badge-folga" : "badge-afastamento"}">${day.grantsOff ? "✓ Com direito a folga" : "Sem direito a folga"}</span><span class="badge ${day.date < TODAY_ISO ? "badge-presente" : "badge-atestado"}">${day.date < TODAY_ISO ? "Já passou" : "Agendado"}</span></div>${day.obs ? `<div class="he-col-obs">Obs: ${escapeHtml(day.obs)}</div>` : ""}</th>`).join("");
 
       const bodyRows = names.map((name) => `<tr><td class="sticky-col-name">${escapeHtml(name)}</td>${activeDays.map((day) => {
         const p = (day.participants && day.participants[name]) || { going: false, folgaDada: false, folgaDate: "", folgaVendida: false };
@@ -1388,11 +1550,12 @@ Deseja confirmar mesmo assim a FOLGA para ${name}?`;
                 }
 
                 const primaryBtn = person.folgaDada
-                  ? `<button class="btn" onclick="unmarkFolgaDada('${grp.date}', '${escapeAttr(person.name)}')">↩️ Desmarcar Folga Dada</button>`
-                  : `<button class="btn btn-green" onclick="openGrantFolgaModal('${grp.date}', '${escapeAttr(person.name)}')">✓ Marcar Folga como Dada</button>`;
+                  ? `<button type="button" class="btn" onclick="unmarkFolgaDada('${grp.date}', '${escapeAttr(person.name)}')">↩️ Desmarcar Folga Dada</button>`
+                  : `<button type="button" class="btn btn-green" onclick="openGrantFolgaModal('${grp.date}', '${escapeAttr(person.name)}')">✓ Marcar Folga como Dada</button>`;
 
                 const sellBtn = `
                   <button
+                    type="button"
                     class="btn btn-amber"
                     title="Vender folga (não lança folga na chamada)"
                     onclick="openSellFolgaModal('${grp.date}', '${escapeAttr(person.name)}')"
@@ -1400,6 +1563,7 @@ Deseja confirmar mesmo assim a FOLGA para ${name}?`;
                     💰 ${person.folgaVendida ? "Editar Venda" : "Vender Folga"}
                   </button>
                   <button
+                    type="button"
                     class="btn"
                     title="Editar ou abonar falta usando H.H."
                     onclick="openEditHeFolgaModal('${grp.date}', '${escapeAttr(person.name)}')"
@@ -1586,15 +1750,12 @@ Deseja confirmar mesmo assim a FOLGA para ${name}?`;
       renderAll();
     }
 
-    let activeEditHeFolgaContext = null;
-
     function openEditHeFolgaModal(heDate, name) {
       requireAuth(() => {
         const day = appState.overtimeDays.find((d) => d.date === heDate);
         if (!day || !day.participants || !day.participants[name]) return;
         activeEditHeFolgaContext = { heDate, name };
         const emp = appState.employees[name];
-        // Tenta achar automaticamente uma falta recente do colaborador
         const faltaDates = Object.keys((emp && emp.records) || {})
           .filter((dt) => emp.records[dt] && emp.records[dt].status === "falta")
           .sort();
@@ -1665,7 +1826,6 @@ Deseja confirmar mesmo assim a FOLGA para ${name}?`;
       if (dayDiff % 2 === 0) return baseTime;
       if (baseTime === "01:30") return "02:30";
       if (baseTime === "02:30") return "01:30";
-      // Caso o usuário use outro horário customizado, alterna +1h / -1h mantendo padrão
       const [hh, mm] = baseTime.split(":").map((x) => parseInt(x, 10));
       if (isNaN(hh) || isNaN(mm)) return baseTime;
       const nextH = hh === 1 ? 2 : hh === 2 ? 1 : (hh + 1) % 24;
@@ -1674,11 +1834,9 @@ Deseja confirmar mesmo assim a FOLGA para ${name}?`;
 
     function getEffectiveDinnerInfo(dateIso, name) {
       const sched = appState.dinnerSchedule || {};
-      // 1) Se há registro manual exato naquela data
       if (sched[dateIso] && sched[dateIso][name]) {
         return { time: sched[dateIso][name], isAuto: false, anchorDate: dateIso };
       }
-      // 2) Procura a data manual mais recente anterior a dateIso para intercalar dia sim / dia não
       const prevDates = Object.keys(sched)
         .filter((dt) => dt < dateIso && sched[dt] && sched[dt][name])
         .sort();
@@ -1808,7 +1966,6 @@ Deseja confirmar mesmo assim a FOLGA para ${name}?`;
       requireAuth(() => {
         if (!appState.dinnerSchedule) appState.dinnerSchedule = {};
         const firstDate = dates[0];
-        // Limpa overrides intermediários no período para que o ciclo intercale limpo a partir do 1º dia
         dates.forEach((dt) => {
           if (!appState.dinnerSchedule[dt]) return;
           names.forEach((n) => delete appState.dinnerSchedule[dt][n]);
@@ -1915,7 +2072,7 @@ Deseja confirmar mesmo assim a FOLGA para ${name}?`;
               ${s.vendaObs ? `<div style="margin-top:8px; font-size:12.5px; color:#78350f;">Obs: ${escapeHtml(s.vendaObs)}</div>` : `<div style="margin-top:8px; font-size:12px; color:#92400e;">Convertida em venda (não entra na Chamada)</div>`}
             </div>
             <div style="display:flex; justify-content:flex-end;">
-              <button class="btn btn-amber" onclick="openSellFolgaModal('${s.heDate}', '${escapeAttr(s.name)}')">✏️ Editar Venda</button>
+              <button type="button" class="btn btn-amber" onclick="openSellFolgaModal('${s.heDate}', '${escapeAttr(s.name)}')">✏️ Editar Venda</button>
             </div>
           </div>
         `).join("");
@@ -1924,7 +2081,7 @@ Deseja confirmar mesmo assim a FOLGA para ${name}?`;
       const items = [];
       names.forEach((n) => dates.forEach((dt) => { const eff = getEffectiveDayData(n, dt); if ((eff.obs || "").trim()) items.push({ name: n, date: dt, status: eff.status, obs: eff.obs.trim() }); }));
       const stMap = { presente: "Presente", falta: "Falta", abonado_hh: "Abonado (H.H.)", descanso_remunerado: "Descanso Remunerado", atestado: "Atestado", folga: "Folga", ferias: "Férias", afastamento: "Afastamento" };
-      document.getElementById("obsListContainer").innerHTML = !items.length ? `<div class="empty-state">Nenhuma observação (★) registrada nas datas filtradas.</div>` : items.map((i) => `<div class="obs-card"><div><div style="display:flex; justify-content:space-between; gap:8px;"><strong>★ ${escapeHtml(i.name)}</strong><span style="font-size:11.5px; font-weight:700; color:#475569;">${formatDateBR(i.date)}</span></div><div style="margin-top:4px;">${i.status ? `<span class="badge badge-${i.status}">${stMap[i.status] || i.status}</span>` : `<span class="badge badge-afastamento">Sem status</span>`}</div><div style="margin-top:8px; font-size:13px;">${escapeHtml(i.obs)}</div></div><div style="display:flex; justify-content:flex-end;"><button class="btn" onclick="openObsModal('${escapeAttr(i.name)}', '${i.date}')">✏️ Editar Observação</button></div></div>`).join("");
+      document.getElementById("obsListContainer").innerHTML = !items.length ? `<div class="empty-state">Nenhuma observação (★) registrada nas datas filtradas.</div>` : items.map((i) => `<div class="obs-card"><div><div style="display:flex; justify-content:space-between; gap:8px;"><strong>★ ${escapeHtml(i.name)}</strong><span style="font-size:11.5px; font-weight:700; color:#475569;">${formatDateBR(i.date)}</span></div><div style="margin-top:4px;">${i.status ? `<span class="badge badge-${i.status}">${stMap[i.status] || i.status}</span>` : `<span class="badge badge-afastamento">Sem status</span>`}</div><div style="margin-top:8px; font-size:13px;">${escapeHtml(i.obs)}</div></div><div style="display:flex; justify-content:flex-end;"><button type="button" class="btn" onclick="openObsModal('${escapeAttr(i.name)}', '${i.date}')">✏️ Editar Observação</button></div></div>`).join("");
     }
 
     /* 8. PRINT */
